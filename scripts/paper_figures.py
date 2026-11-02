@@ -148,8 +148,8 @@ def short(c):
 
 
 if HAVE_FORR:
-    fig = plt.figure(figsize=(DOUBLE, 8.3))
-    gs = fig.add_gridspec(2, 2, height_ratios=[1.0, 5.2], hspace=0.08, wspace=0.55, left=0.17, right=0.985, top=0.985, bottom=0.075)
+    fig = plt.figure(figsize=(DOUBLE, 7.9))
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.0, 5.2], hspace=0.08, wspace=0.55, left=0.21, right=0.985, top=0.985, bottom=0.075)
     ax0 = fig.add_subplot(gs[0, :]); ax0.axis("off")
 
 
@@ -173,7 +173,7 @@ if HAVE_FORR:
     box(ax0, 0.62, 0.02, 0.38, 0.42, "oracle input: ✚ = quantum at $2m$ queries/step beats every\nblack-box classical estimator with $\\leq20m$ queries/step,\n$m\\in\\{10^2,10^3\\}$, all seeds", "#e2f0d9", 5.9, "DejaVu Sans")
     for (x0, y0, x1, y1) in [(0.16, 0.77, 0.21, 0.77), (0.16, 0.23, 0.21, 0.23), (0.38, 0.77, 0.43, 0.55), (0.38, 0.23, 0.43, 0.45), (0.57, 0.5, 0.62, 0.5)]:
         arrow(ax0, x0, y0, x1, y1)
-    ax0.text(-0.19, 1.02, "(a)", transform=ax0.transAxes, fontsize=9, fontweight="bold", va="top")
+    ax0.text(-0.23, 1.02, "(a)", transform=ax0.transAxes, fontsize=9, fontweight="bold", va="top")
 
     for j, (key, lab, panel) in enumerate([("cls", "$\\log_{10}$ NMSE$_q(\\infty)$ / best classical (any size)", "(b)"),
                                             ("eqW", "$\\log_{10}$ NMSE$_q(\\infty)$ / best classical at $F\\leq F_q$", "(c)")]):
@@ -189,10 +189,10 @@ if HAVE_FORR:
                 if (c, t) in agg and agg[(c, t)]["scale"]:
                     ax.add_patch(Rectangle((jj - 0.5, i - 0.5), 1, 1, fill=False, ec="k", lw=1.4))
                     ax.text(jj, i, "$\\bigstar$", ha="center", va="center", fontsize=5, color="k")
-        ax.text(-0.42 if j == 0 else -0.06, 1.012, panel, transform=ax.transAxes, fontsize=9, fontweight="bold")
+        ax.text(-0.5 if j == 0 else -0.06, 1.012, panel, transform=ax.transAxes, fontsize=9, fontweight="bold")
         cb = fig.colorbar(im, ax=ax, fraction=0.025, pad=0.02, aspect=40)
         cb.ax.tick_params(labelsize=6, length=1.5)
-    fig.savefig(os.path.join(OUT, "fig1_map.pdf"))
+    fig.savefig(os.path.join(OUT, "fig1_map.pdf"), bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
 
 
@@ -249,7 +249,7 @@ if HAVE_FORR:
     ax2.set_xscale("log"); ax2.set_yscale("log"); ax2.set_ylim(0.8, 1e3)
     ax2.set_xlabel("shots per feature $S$"); ax2.set_ylabel("NMSE$(S)$ / NMSE$(\\infty)$")
     ax2.text(-0.25, 1.0, "(b)", transform=ax2.transAxes, fontsize=9, fontweight="bold")
-    fig.savefig(os.path.join(OUT, "fig2_shotwall.pdf"))
+    fig.savefig(os.path.join(OUT, "fig2_shotwall.pdf"), bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
     note("shot_degradation_by_family", fam_stats, "results/map.jsonl curves (median over seeds per (config,task), then over pairs); solid = median, dotted = 90th percentile")
     # degradation among the most accurate cells (q < 1e-2) by family: this is where the wall bites
@@ -305,7 +305,7 @@ ax2.set_xticks(x); ax2.set_xticklabels(TASKS_T, rotation=35, ha="right")
 ax2.set_ylabel("NMSE ratio: tuned quantum / classical")
 ax2.legend(frameon=False, loc="upper left", handletextpad=0.2, borderpad=0.2)
 ax2.text(-0.26, 1.03, "(b)", transform=ax2.transAxes, fontsize=9, fontweight="bold")
-fig.savefig(os.path.join(OUT, "fig3_kerr.pdf"))
+fig.savefig(os.path.join(OUT, "fig3_kerr.pdf"), bbox_inches="tight", pad_inches=0.02)
 plt.close(fig)
 note("tune_qkerr", tune_stats, "results/tune_qkerr.json (median over 10 seeds; same as results/tune_qkerr.md)")
 
@@ -341,7 +341,7 @@ if HAVE_FORR:
 
 
     qstar = {}
-    for ax, fam, title in [(axes[0], "rand", "Fresh random pairs"), (axes[1], "mmx", "Fresh masked Maiorana--McFarland pairs"), (axes[2], "kloos", "Kloosterman (fixed public $f$)"), (axes[3], "gold", "Gold (quadratic phase)")]:
+    for ax, fam, title in [(axes[0], "rand", "Fresh random pairs"), (axes[1], "mmx", "Fresh masked MM pairs"), (axes[2], "kloos", "Kloosterman (fixed public $f$)"), (axes[3], "gold", "Gold (quadratic phase)")]:
         if fam == "mmx" and not HAVE_MM:
             ax.axis("off"); continue
         fam_n = [n for n in FORR_N if f"forr_{fam}_n{n}|0" in base]
@@ -411,7 +411,7 @@ if HAVE_FORR:
     note("query_crossover_by_family", {fam: [dict(n=n, Q_star_grid=(None if np.isinf(a_) else a_), Q_star_interp=(None if np.isinf(b_) else round(float(b_)))) for n, a_, b_ in sorted(pts)] for fam, pts in qstar.items()}, "results/baselines.json " + SQRTN_KEY + " medians vs quantum m=100 (map.jsonl); grid = first Q in {20,200,2000,20000} with median <= quantum; interp = log-log interpolation")
     for ax, p in zip(axes, "abcdef"):
         ax.text(-0.3, 1.05, f"({p})", transform=ax.transAxes, fontsize=9, fontweight="bold")
-    fig.savefig(os.path.join(OUT, "fig4_forrelation.pdf"))
+    fig.savefig(os.path.join(OUT, "fig4_forrelation.pdf"), bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
     for t in orc_tasks:
         if t in forr_stats and any(k.startswith("forr_full") for k in base[f"{t}|0"]):
