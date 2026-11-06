@@ -32,6 +32,7 @@ estimator, and a fixed f lets a black-box classical monitor amortise the cost of
 | `scripts/forr_report.py`, `scripts/presub_report.py` | matched-query tables for the Forrelation tasks and the pre-submission aggregate |
 | `scripts/kerr_twin.py`, `scripts/tune_qkerr.py` | quantum Kerr delay vs mean-field twin; equal-tuning-effort test |
 | `scripts/apps_demo.py`, `scripts/tuning_sensitivity.py` | application demos; classical tuning-budget sensitivity |
+| `scripts/advantage_demo.py`, `docs/advantage_explainer_ja.md` | one-minute demo of the winning setting (gate-level circuit check, √N query scaling, reservoir task at N = 2^16) and its general-audience explainer (Japanese) |
 | `scripts/paper_figures.py` | the four manuscript figures from `results/` (written to a `paper/` directory it creates) |
 | `results/` | all raw cells, baselines, tables and figures used in the manuscript (see `results/README.md`) |
 | `tests/` | smoke tests (`python -m pytest tests -q`, ~5 s) |
