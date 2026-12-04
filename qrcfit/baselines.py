@@ -56,8 +56,9 @@ def kerr_delay_features(u, D, chi, eta, eps, seed):
 
 def tune(task, family, size, budget, seed):
     """Random-search `budget` hyperparameter draws; select on validation (inside fit_predict's lambda loop
-    the validation split is reused). Returns (test_nmse, n_features). Honest protocol: the test score is
-    that of the configuration with the best validation score, computed in one pass."""
+    the validation split is reused). Returns (test_nmse, n_features, val_nmse): the test score is that of the
+    configuration with the best validation score, computed in one pass; the validation score is returned so
+    that callers can also select the family and size on validation."""
     rng = np.random.default_rng(seed + 1000)
     u = task["u"]
     best = (np.inf, None, None)
@@ -68,7 +69,7 @@ def tune(task, family, size, budget, seed):
             from math import comb
             L, pdeg = size; nb = L * u.shape[1]
             if sum(comb(nb + k - 1, k) for k in range(1, pdeg + 1)) > 5000:
-                return np.inf, 0  # feature explosion for multi-d inputs: skip this size
+                return np.inf, 0, np.inf  # feature explosion for multi-d inputs: skip this size
             X = polynarx_features(u, *size)
         elif family == "kerr_delay":
             X = kerr_delay_features(u, size, 10 ** rng.uniform(-1, 1), rng.uniform(0.5, 0.99), 10 ** rng.uniform(-1, 0.5), seed * 100 + b)
@@ -77,7 +78,7 @@ def tune(task, family, size, budget, seed):
             best = (val, test, X.shape[1])
         if family == "polynarx":
             break  # deterministic features; lambda is tuned inside
-    return best[1], best[2]
+    return best[1], best[2], best[0]
 
 
 FORR_Q = [20, 200, 2000, 20000]
@@ -88,15 +89,18 @@ READOUT_SIZES = {"esn": [10, 30, 100, 300], "polynarx": [(5, 1), (10, 2), (20, 2
 
 def readout_best(u, task, seed, budget=10):
     """Same tuned readout families for everyone: given a 1-d stream u (T,1) standing in for the input, tune
-    ESN / poly-NARX / semiclassical Kerr delay readouts (reduced size grid, `budget` draws) and return
-    (best test NMSE, name). Used for both the quantum p_hat(m) stream and the classical Phi_hat(Q) stream."""
-    t2 = dict(task); t2["u"] = (u - u.mean()) / max(u.std(), 1e-10)
-    best = (np.inf, None)
+    ESN / poly-NARX / semiclassical Kerr delay readouts (reduced size grid, `budget` draws). The stream is
+    standardised with training-slice statistics and the family and size are selected on the validation score.
+    Returns (test NMSE of the selected readout, name, its validation NMSE). Used for both the quantum p_hat(m)
+    stream and the classical Phi_hat(Q) streams."""
+    fit = slice(task["washout"], task["washout"] + task["T_train"])
+    t2 = dict(task); t2["u"] = (u - u[fit].mean()) / max(u[fit].std(), 1e-10)
+    best = (np.inf, None, np.inf)
     for fam, szs in READOUT_SIZES.items():
         for sz in szs:
-            nm, F = tune(t2, fam, sz, budget, seed)
-            if nm is not None and nm < best[0]:
-                best = (nm, f"{fam}:{sz}")
+            nm, F, val = tune(t2, fam, sz, budget, seed)
+            if nm is not None and val < best[2]:
+                best = (nm, f"{fam}:{sz}", val)
     return best
 
 
@@ -106,27 +110,41 @@ def forr_classical_stream(task, variant, Q, seed):
     return classical_estimates(task, variant, Q, rng)[:, None]
 
 
+def _rec(best, family, size, F=None):
+    nm, name, val = best
+    if F is None:
+        F = int(name.split(":")[1].split(",")[0].strip("()")) if name else 0
+    return dict(nmse=nm, val=val, F=F, family=family, size=size, readout=name)
+
+
 def all_baselines(task, seed, budget=20, quick=False):
+    """Every entry carries the test NMSE (`nmse`) of its validation-selected configuration and the validation
+    NMSE (`val`) itself, so that any choice among entries can be made on validation scores."""
     out = {}
     if "phi" in task:  # Forrelation task: ALL sides (quantum stream, query-limited classical, full-information classical)
         # use the same reduced readout grid (readout_best); the generic families below are skipped for these tasks
         from .forrelation import anf2_queries
         N = 1 << task["n"]
-        nm, name = readout_best(task["u"], task, seed)
-        out[f"forr_full:{N}"] = dict(nmse=nm, F=int(name.split(":")[1].split(",")[0].strip("()")) if name else 0, family="forr_full", size=N, readout=name)
+        full = readout_best(task["u"], task, seed)
+        out[f"forr_full:{N}"] = _rec(full, "forr_full", N)
+        # exhaustive classical control: reading both truth tables costs 2N queries per step and gives Phi_t exactly
+        out[f"forr_exact:{2 * N}"] = _rec(full, "forr_exact", 2 * N)
         variants = ("naive", "pairs", "wb") if "flips" in task else ("naive", "pairs")  # fresh-pair tasks: black-box only
         for variant in variants:
             for Q in FORR_Q:
-                nm, name = readout_best(forr_classical_stream(task, variant, Q, seed), task, seed)
-                out[f"forr_{variant}:{Q}"] = dict(nmse=nm, F=int(name.split(":")[1].split(",")[0].strip("()")) if name else 0, family=f"forr_{variant}", size=Q, readout=name)
+                out[f"forr_{variant}:{Q}"] = _rec(readout_best(forr_classical_stream(task, variant, Q, seed), task, seed), f"forr_{variant}", Q)
         if "flips" not in task:  # ANF attack applies to fixed- and fresh-pair tasks alike (fails on both non-quadratic families)
             Q = anf2_queries(task["n"])
-            nm, name = readout_best(forr_classical_stream(task, "anf2", Q, seed), task, seed)
-            out[f"forr_anf2:{Q}"] = dict(nmse=nm, F=0, family="forr_anf2", size=Q, readout=name)
+            out[f"forr_anf2:{Q}"] = _rec(readout_best(forr_classical_stream(task, "anf2", Q, seed), task, seed), "forr_anf2", Q, F=0)
         return out
     sizes = {"esn": ESN_SIZES[:6] if quick else ESN_SIZES, "polynarx": NARX_SIZES, "kerr_delay": KERR_SIZES[:3] if quick else KERR_SIZES}
     for fam, szs in sizes.items():
         for sz in szs:
-            t, F = tune(task, fam, sz, budget if not quick else 5, seed)
-            out[f"{fam}:{sz}"] = dict(nmse=t, F=F, family=fam, size=sz)
+            t, F, val = tune(task, fam, sz, budget if not quick else 5, seed)
+            out[f"{fam}:{sz}"] = dict(nmse=t, val=val, F=F, family=fam, size=sz)
     return out
+
+
+def select(entries):
+    """Key of the validation-selected entry (the reported test score is entries[key]['nmse'])."""
+    return min(entries, key=lambda k: entries[k]["val"])

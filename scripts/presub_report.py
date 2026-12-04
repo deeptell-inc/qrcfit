@@ -4,7 +4,7 @@ Writes results/presubmission.md."""
 import json, os
 import numpy as np
 
-ROOT = os.path.join(os.path.dirname(__file__), "..", "results")
+ROOT = os.environ.get("QRCFIT_RESULTS") or os.path.join(os.path.dirname(__file__), "..", "results")
 rows = [json.loads(l) for l in open(os.path.join(ROOT, "map.jsonl")) if '"forr_qrc"' in l]
 base = json.load(open(os.path.join(ROOT, "baselines.json")))
 L = ["# Pre-submission gap report", ""]

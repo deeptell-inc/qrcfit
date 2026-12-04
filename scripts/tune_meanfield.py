@@ -6,10 +6,10 @@ import json, os, sys
 from concurrent.futures import ProcessPoolExecutor, as_completed
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from qrcfit.tasks import all_tasks
+from qrcfit.tasks import get_task
 from qrcfit.evaluate import val_test
 
-ROOT = os.path.join(os.path.dirname(__file__), "..", "results")
+ROOT = os.environ.get("QRCFIT_RESULTS") or os.path.join(os.path.dirname(__file__), "..", "results")
 OUT = os.path.join(ROOT, "tune_meanfield.json")
 TASKS = ["narma10", "mg10", "mc30", "xor_n5", "lorenz_multi", "narma20", "xprod_n5", "mg10_small"]
 
@@ -26,7 +26,7 @@ def meanfield_run(D, chi, kappa, eps0, mask, u, dt=0.02):  # verbatim dynamics o
 
 
 def job(tn, D, seed):
-    t = all_tasks(seed)[tn]; rng = np.random.default_rng(seed + 777)
+    t = get_task(tn, seed, False); rng = np.random.default_rng(seed + 777)
     best = (np.inf, None, None)
     for b in range(20):
         chi, kappa, eps0 = 10 ** rng.uniform(-1.5, 0.5), 10 ** rng.uniform(-1.7, -0.3), 10 ** rng.uniform(-0.7, 0.3)

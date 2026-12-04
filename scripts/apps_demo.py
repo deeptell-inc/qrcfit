@@ -22,7 +22,7 @@ from qrcfit.forrelation import kloosterman_pair, fwht, _parity
 from qrcfit.tasks import _pack, WASHOUT
 from qrcfit.baselines import readout_best
 
-OUT = os.path.join(os.path.dirname(__file__), "..", "results", "apps")
+OUT = os.path.join(os.environ.get("QRCFIT_RESULTS") or os.path.join(os.path.dirname(__file__), "..", "results"), "apps")
 os.makedirs(OUT, exist_ok=True)
 
 

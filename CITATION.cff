@@ -1,10 +1,10 @@
 cff-version: 1.2.0
 message: "If you use this code or data, please cite the manuscript below."
 title: "qrcfit: a resource map of quantum reservoir computing against tuned classical baselines"
-version: 0.1.1
-date-released: 2026-10-26
+version: 0.2.0
+date-released: 2026-12-04
 license: MIT
-doi: 10.5281/zenodo.23663395
+doi: 10.5281/zenodo.23589289
 identifiers:
   - type: doi
     value: 10.5281/zenodo.23663395
@@ -23,7 +23,7 @@ authors:
     affiliation: "QIRI (Quantum Integrated Research Institute Inc.), Tokyo 107-0061, Japan"
 preferred-citation:
   type: article
-  title: "A resource map of quantum reservoir computing: where it beats tuned classical baselines"
+  title: "Resource map of quantum reservoir computing against tuned classical baselines"
   authors:
     - family-names: Wakaura
       given-names: Hikaru
@@ -31,4 +31,4 @@ preferred-citation:
       affiliation: "QIRI (Quantum Integrated Research Institute Inc.), Tokyo 107-0061, Japan"
   year: 2026
   journal: "manuscript"
-  doi: 10.5281/zenodo.23663395
+  doi: 10.5281/zenodo.23589289

@@ -12,7 +12,7 @@ for name, J_over_2pi_Hz in [("superconducting_qubits", 10e6), ("nmr_spins", 100.
                      per_step_decay_at_T1_100us=1 - math.exp(-tau / 100e-6), per_step_decay_at_T1_1s=1 - math.exp(-tau / 1.0))
 assert abs(out["superconducting_qubits"]["step_time_s"] - 15.9e-9) < 0.2e-9
 assert abs(out["nmr_spins"]["step_time_s"] - 1.59e-3) < 0.02e-3
-# --- shot budget: 3e5 shot-ops per step; projective W = 30 replays of S = 1e4 shots, or online W = 1 with S = 1e5
+# --- shot budget: 3e5 shot-ops per step; projective W = 30 replays of S = 1e4 shots, or online W = 1 with S = 3e5
 T_steps = 1600  # washout 100 + train 1000 + test 500 (qrcfit/tasks.py)
 for name, cycle_s in [("superconducting_1us_cycle", 1e-6), ("nmr_1s_cycle", 1.0)]:
     per_step = 3e5 * cycle_s
@@ -30,10 +30,29 @@ for name, K_over_2pi_Hz in [("superconducting_kerr_resonator", 1e6)]:
                      drive_eps0_over_2pi_Hz=0.5 / tau_rt / (2 * math.pi), mean_photons=(1.2, 1.6))
 assert abs(out["superconducting_kerr_resonator"]["round_trip_s"] - 47.7e-9) < 0.2e-9
 assert abs(out["superconducting_kerr_resonator"]["kappa_over_2pi_Hz"] - 167e3) < 2e3
-# --- Forrelation circuit: n+1 qubits (control for the Hadamard test) or n qubits with the |0^n> test; 2 oracle calls per shot
+# --- Forrelation estimator. The simulated feature is the acceptance frequency of the Hadamard test, mean (1 + Phi)/2:
+#   |+>_c (x) H^n|0^n>;  control = 0: D_f then H^n;  control = 1: D_g;  H on the control, measure it.
+#   <psi_1|psi_0> = <0|H D_g H D_f H|0> = Phi, so P(control = 0) = (1 + Phi)/2. Each shot makes one CONTROLLED call of
+#   each oracle (2 queries, as charged in the map). With bit oracles |x>|b> -> |x>|b xor f(x)> the controlled phase needs
+#   one target qubit prepared in |-> (control on) or |+> (control off). The uncontrolled circuit H D_g H D_f H|0^n> gives
+#   P(0^n) = Phi^2 instead: a YES/NO decision experiment, not the simulated observable.
 for n in (10, 16, 20):
-    out[f"forrelation_n{n}"] = dict(qubits_hadamard_test=n + 1, qubits_zero_test=n, oracle_calls_per_step_m100=200, hadamard_layers=3,
-                                    shots_per_step_m100=100, phi_squared_YES_random=0.798 ** 2, phi_squared_YES_mm=1.0)
-assert abs(out["forrelation_n16"]["phi_squared_YES_random"] - 0.637) < 0.001
-json.dump(out, open(os.path.join(os.path.dirname(__file__), "..", "paper", "feasibility_units.json"), "w"), indent=1)
+    N = 2 ** n; m = 100; phi_r, phi_mm = 0.798, 1.0
+    shots_dec = math.ceil(math.log(1e-3) / math.log(1 - phi_r ** 2))  # shots so that a YES step shows no all-zero outcome with probability <= 1e-3
+    out[f"forrelation_n{n}"] = dict(
+        hadamard_test=dict(qubits_phase_oracle=n + 1, qubits_bit_oracle=n + 2, controlled_oracle_calls_per_shot=2, hadamards=n + 2, controlled_hadamards=n,
+                           shots_per_step=m, controlled_oracle_calls_per_step=2 * m,
+                           sd_phi_hat_random=math.sqrt((1 - phi_r ** 2) / m), sd_phi_hat_no=math.sqrt(1.0 / m)),
+        fresh_pair_table_bits=2 * N,  # a fresh random pair has no description shorter than its two truth tables
+        exhaustive_classical_queries=2 * N, table_bits_over_quantum_queries=2 * N / (2 * m),
+        phi_squared_decision=dict(qubits=n, oracle_calls_per_shot=2, p_yes_random=phi_r ** 2, p_yes_mm=phi_mm ** 2, p_no_random_mean=1.0 / N, p_no_mm=0.0,
+                                  shots_random_miss_1e3=shots_dec, miss_random=(1 - phi_r ** 2) ** shots_dec, false_alarm_random=shots_dec / N,
+                                  oracle_calls_per_step_random=2 * shots_dec, shots_mm=1, oracle_calls_per_step_mm=2))
+f16 = out["forrelation_n16"]
+assert f16["hadamard_test"]["qubits_phase_oracle"] == 17 and f16["hadamard_test"]["controlled_oracle_calls_per_step"] == 200
+assert abs(f16["hadamard_test"]["sd_phi_hat_random"] - 0.0603) < 1e-4 and f16["fresh_pair_table_bits"] == 131072
+assert abs(f16["phi_squared_decision"]["p_yes_random"] - 0.637) < 0.001 and f16["phi_squared_decision"]["shots_random_miss_1e3"] == 7
+assert f16["phi_squared_decision"]["miss_random"] < 1e-3 and abs(f16["phi_squared_decision"]["false_alarm_random"] - 1.07e-4) < 1e-6
+assert out["forrelation_n10"]["exhaustive_classical_queries"] == 2048 and abs(f16["table_bits_over_quantum_queries"] - 655.36) < 0.01
+json.dump(out, open(os.path.join(os.environ.get("QRCFIT_OUT") or os.path.join(os.path.dirname(__file__), "..", "paper"), "feasibility_units.json"), "w"), indent=1)
 print(json.dumps(out, indent=1))

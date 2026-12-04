@@ -9,11 +9,13 @@ Outputs (paper/):
   tab_configs.tex, tab_tasks.tex   supplement tables
 Vector PDF, Arial, PRX Quantum column widths (86 mm single, 178 mm double), 8 pt text.
 Usage: python scripts/paper_figures.py            (run only after results/ is frozen; see paper/TODO.md)
+       QRCFIT_NARROW=1 QRCFIT_OUT=paper-qip python scripts/paper_figures.py   Figs. 1, 3, 4 redrawn for a 5.17 in text block
+       (QRCFIT_OUT=<dir> alone only redirects the output; with neither variable set nothing changes)
 Classical oracle estimators: the implemented sqrt(N)-query all-pairs estimator 'forr_pairs:<Q>' is used when present
 (falls back to the retired 'forr_opt' surrogate with a loud warning); full-information classical = 'forr_full'.
 """
 import json, os, sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -21,15 +23,18 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle, FancyBboxPatch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RES = os.path.join(HERE, "..", "results")
-OUT = os.path.join(HERE, "..", "paper")
+RES = os.environ.get("QRCFIT_RESULTS") or os.path.join(HERE, "..", "results")
+OUT = os.environ.get("QRCFIT_OUT") or os.path.join(HERE, "..", "paper")
 os.makedirs(OUT, exist_ok=True)
 sys.path.insert(0, os.path.join(HERE, ".."))
+from qrcfit.baselines import select  # noqa: E402  (key of the validation-selected entry)
 
 plt.rcParams.update({"font.family": ["Arial", "DejaVu Sans"], "font.size": 8, "axes.labelsize": 8, "axes.titlesize": 8,
                      "xtick.labelsize": 7, "ytick.labelsize": 7, "legend.fontsize": 6.5, "pdf.fonttype": 42,
                      "axes.linewidth": 0.6, "xtick.major.width": 0.6, "ytick.major.width": 0.6, "lines.linewidth": 1.0})
 SINGLE, DOUBLE = 3.386, 7.008  # inches (86 mm, 178 mm)
+NARROW = os.environ.get("QRCFIT_NARROW") == "1"  # opt-in layout of Figs. 1, 3, 4 for a 5.17 in x 7.68 in text block (Fig. 2 is single-column already)
+WIDE = 5.12 if NARROW else DOUBLE  # 5.12 in + 2 x 0.02 in save padding stays below 5.17 in
 SHOTS = ["1e+02", "1e+03", "1e+04", "1e+05", "1e+06"]
 BUDGET = 3e5  # shot-ops budget used for ★
 
@@ -54,23 +59,30 @@ def note(key, value, src):
 def derive(r):
     b = base[f"{r['task']}|{r['seed']}"]
     q = r["curve"]["inf"]; Fq = r["F"]
-    cls = min(v["nmse"] for v in b.values())
+    # classical references: TEST error of the candidate selected on VALIDATION error (cls over all families and sizes,
+    # eqW over those with at most F_q features); *_min is the retrospective minimum over test errors, kept for comparison
     Fmin = min(v["F"] for v in b.values())
-    eqW = min(v["nmse"] for k, v in b.items() if v["F"] <= max(Fq, Fmin))
+    eqc = {k: v for k, v in b.items() if v["F"] <= max(Fq, Fmin)}
+    cls = b[select(b)]["nmse"]; eqW = eqc[select(eqc)]["nmse"]
+    cls_min = min(v["nmse"] for v in b.values()); eqW_min = min(v["nmse"] for v in eqc.values())
     esn = sorted((v["size"], v["nmse"]) for v in b.values() if v["family"] == "esn")
     M = next((m for m, e in esn if e <= q), np.inf)
+    grid = sorted((k for k in r["curve"] if k != "inf"), key=float)  # online readouts carry the extra level 3e+05
 
     def sstar(th):
-        for S in SHOTS:
+        for S in grid:
             if r["curve"][S] <= th:
                 return float(S)
         return np.inf if q > th else 1e7
-    return dict(q=q, cls=cls, eqW=eqW, Fq=Fq, M=M, S_eq=sstar(eqW), S_cls=sstar(cls), A=q < cls, a=q < eqW, curve=r["curve"])
+    return dict(seed=r["seed"], q=q, cls=cls, eqW=eqW, cls_min=cls_min, eqW_min=eqW_min, Fq=Fq, M=M, S_eq=sstar(eqW), S_cls=sstar(cls), A=q < cls, a=q < eqW,
+                A_min=q < cls_min, a_min=q < eqW_min, curve=r["curve"])
 
 
 cells = defaultdict(list)
 for r in rows:
     cells[(r["config"], r["task"])].append(derive(r))
+for ds in cells.values():
+    ds.sort(key=lambda d: d["seed"])
 
 
 def W_of(cfg):
@@ -83,7 +95,9 @@ for (c, t), ds in cells.items():
     W = W_of(c)
     a = dict(q=med("q"), cls=med("cls"), eqW=med("eqW"), M=med("M"), S_eq=med("S_eq"), S_cls=med("S_cls"), Fq=ds[0]["Fq"], W=W,
              A=all(d["A"] for d in ds), a=all(d["a"] for d in ds), n=len(ds))
-    kb = "1e+04" if W == 30 else "1e+05"  # S at the 3e5 shot-ops budget
+    # S at the 3e5 shot-ops budget: 1e4 with W = 30 replays; 3e5 for online readouts (W = 1); the memoryless Forrelation
+    # circuit is evaluated on the decade grid only, so its budget value is taken at S = 1e5 (an upper bound on its error)
+    kb = "1e+04" if W == 30 else ("3e+05" if "3e+05" in ds[0]["curve"] else "1e+05")
     a["q_budget"] = float(np.median([d["curve"][kb] for d in ds]))
     a["scale_generic"] = a["a"] and a["S_eq"] * W <= BUDGET and (np.isinf(a["M"]) or a["M"] / a["Fq"] >= 10)  # make_report.py rule
     # On oracle tasks a/eqW/M* are undefined: the ANF stream is stored with F=0, no ESN family is run, and the quantum
@@ -114,6 +128,31 @@ note("star_wins", sum(a["scale"] for a in agg.values()), "★ restricted to clas
 note("star_wins_generic_rule", sum(a["scale_generic"] for a in agg.values()), "generic make_report.py rule applied to all tasks (counts the oracle cells, where a/eqW/M* are undefined; the manuscript reports ★ = 0)")
 note("star_cells_generic_rule", sorted(f"{c}|{t}" for (c, t), a in agg.items() if a["scale_generic"]), "results/map.md")
 note("both_wins", sum(a["both"] for a in agg.values()), "results/map.md 'Wins by axis'")
+# effect of the selection rule: validation-selected references (used everywhere) against the retrospective test minimum
+_r = [d["cls"] / d["cls_min"] for k in agg if k[1] in cls_tasks for d in cells[k]]; _e = [d["eqW"] / d["eqW_min"] for k in agg if k[1] in cls_tasks for d in cells[k]]
+note("selection_rule", dict(
+    A_wins_classical_input=sum(agg[k]["A"] for k in agg if k[1] in cls_tasks), a_wins_classical_input=sum(agg[k]["a"] for k in agg if k[1] in cls_tasks),
+    A_wins_classical_input_testmin=sum(all(d["A_min"] for d in cells[k]) for k in agg if k[1] in cls_tasks),
+    a_wins_classical_input_testmin=sum(all(d["a_min"] for d in cells[k]) for k in agg if k[1] in cls_tasks),
+    a_win_pairs_only_under_validation_selection=sorted(f"{c}|{t}" for (c, t) in agg if t in cls_tasks and agg[(c, t)]["a"] and not all(d["a_min"] for d in cells[(c, t)])),
+    cells_where_cls_differs=int(np.sum(np.array(_r) > 1 + 1e-12)), n_cells=len(_r), cls_over_testmin_median=round(float(np.median(_r)), 3), cls_over_testmin_p90=round(float(np.percentile(_r, 90)), 3), cls_over_testmin_max=round(float(max(_r)), 2),
+    cells_where_eqW_differs=int(np.sum(np.array(_e) > 1 + 1e-12)), eqW_over_testmin_median=round(float(np.median(_e)), 3), eqW_over_testmin_p90=round(float(np.percentile(_e, 90)), 3), eqW_over_testmin_max=round(float(max(_e)), 2)),
+    "map.jsonl + baselines.json: cls/eqW = test error of the validation-selected candidate; testmin = retrospective minimum over test errors")
+_w = lambda a, Wr: Wr if a["W"] == 30 else 1
+note("replay_length_sensitivity", {f"W{Wr}": dict(both=sum(agg[k]["A"] and agg[k]["S_cls"] * _w(agg[k], Wr) <= BUDGET for k in cls_pairs),
+                                                   a_within_budget=sum(agg[k]["a"] and agg[k]["S_eq"] * _w(agg[k], Wr) <= BUDGET for k in cls_pairs)) for Wr in (30, 100, 300)},
+     "classical-input pairs; projective readouts charged Wr replays (shots S <= 3e5/Wr on the decade grid), online readouts W = 1")
+_g = lambda x: float(f"{x:.3g}")
+_cnt = lambda ds, k: int(sum(d[k] for d in ds))
+note("A_win_seed_counts", {f"{c}|{t}": dict(n_seeds=len(ds), A_first_three_seeds=_cnt(ds[:3], "A"), A=_cnt(ds, "A"), a=_cnt(ds, "a"), below_testmin=_cnt(ds, "A_min"),
+                                            q_median=_g(np.median([d["q"] for d in ds])), cls_median=_g(np.median([d["cls"] for d in ds])), cls_testmin_median=_g(np.median([d["cls_min"] for d in ds])),
+                                            eqW_median=_g(np.median([d["eqW"] for d in ds])), q_budget_median=_g(agg[(c, t)]["q_budget"]), seeds_within_budget=int(sum(d["S_cls"] * agg[(c, t)]["W"] <= BUDGET for d in ds)),
+                                            M_star_median=agg[(c, t)]["M"], W=agg[(c, t)]["W"])
+                            for (c, t), ds in sorted(cells.items()) if t in cls_tasks and (_cnt(ds[:3], "A") == 3 or _cnt(ds, "A") >= len(ds) / 2)},
+     "map.jsonl + baselines.json: classical-input pairs with q < cls (validation-selected) in each of the first three seeds or in at least half of all seeds")
+note("A_wins_first_three_seeds_classical_input", sum(_cnt(ds[:3], "A") == 3 for (c, t), ds in cells.items() if t in cls_tasks), "pairs with q < cls in each of seeds 0-2")
+note("pair_seed_counts_classical_input", dict(Counter(len(ds) for (c, t), ds in cells.items() if t in cls_tasks)), "number of classical-input pairs by number of seeds")
+note("a_win_tasks_classical_input", dict(Counter(t for (c, t) in cls_pairs if agg[(c, t)]["a"])), "map.jsonl: equal-cost wins per task")
 rat = [np.log10(agg[k]["q"] / agg[k]["cls"]) for k in cls_pairs]
 note("median_log10_q_over_cls_classical_input", round(float(np.median(rat)), 2), "results/map.jsonl + baselines.json")
 note("iqr_log10_q_over_cls_classical_input", [round(float(np.percentile(rat, 25)), 2), round(float(np.percentile(rat, 75)), 2)], "results/map.jsonl + baselines.json")
@@ -133,7 +172,7 @@ bestq = {}
 for t in tasks:
     q, c = min((agg[(c, t)]["q"], c) for c in configs if (c, t) in agg)
     bestq[t] = dict(config=c, q=q, cls=agg[(c, t)]["cls"], ratio=q / agg[(c, t)]["cls"], eqW=agg[(c, t)]["eqW"], Fq=agg[(c, t)]["Fq"])
-note("best_quantum_per_task", {t: {k: (round(v, 6) if isinstance(v, float) else v) for k, v in d.items()} for t, d in bestq.items()}, "results/map.md 'Best quantum config per task'")
+note("best_quantum_per_task", {t: {k: (float(f"{v:.4g}") if isinstance(v, float) else v) for k, v in d.items()} for t, d in bestq.items()}, "results/map.md 'Best quantum config per task'")
 
 # ------------------------------------------------------------------ Fig. 1: accounting rule + map
 SHORT = {"spin_reset": "reset", "spin_hamenc": "Hou", "spin_qin": "qin", "cv_gauss": "Gauss", "cv_kerr": "Kerr1", "cv2": "Kerr2",
@@ -147,53 +186,77 @@ def short(c):
     return c
 
 
-if HAVE_FORR:
-    fig = plt.figure(figsize=(DOUBLE, 7.9))
-    gs = fig.add_gridspec(2, 2, height_ratios=[1.0, 5.2], hspace=0.08, wspace=0.55, left=0.21, right=0.985, top=0.985, bottom=0.075)
-    ax0 = fig.add_subplot(gs[0, :]); ax0.axis("off")
+# Fig. 1 shows the classical-input and quantum-input part of the map (56 configurations x 23 tasks). The oracle-input
+# tasks, on which only the Forrelation circuit runs, are shown in Fig. 4 and Table I; leaving their 26 near-empty
+# columns out keeps every tick label legible at print size.
+cfg1 = [c for c in configs if not c.startswith("forr")]
+fig = plt.figure(figsize=(WIDE, 6.34) if NARROW else (DOUBLE, 8.6))
+ax0 = fig.add_axes([0.005, 0.8233, 0.99, 0.1767] if NARROW else [0.01, 0.875, 0.98, 0.115]); ax0.axis("off"); ax0.set_xlim(0, 1); ax0.set_ylim(0, 1)
+BOXES = []
 
 
-    def box(ax, x, y, w, h, text, fc="#f2f2f2", fs=6.8, fam="Arial"):
-        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.01", fc=fc, ec="k", lw=0.6, transform=ax.transAxes))
-        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=fs, transform=ax.transAxes, fontfamily=fam)
+def box(x, y, text, fc, fs=5.8, fam="Arial"):
+    """Text with a box that is fitted to the text, so a label can never spill out of (or be cut by) its box."""
+    t = ax0.text(x, y, text, ha="center", va="center", fontsize=fs, fontfamily=fam, linespacing=1.25,
+                 bbox=dict(boxstyle="round,pad=0.35", fc=fc, ec="k", lw=0.6))
+    BOXES.append(t)
+    return t
 
 
-    def arrow(ax, x0, y0, x1, y1):
-        ax.annotate("", xy=(x1, y1), xytext=(x0, y0), xycoords="axes fraction", textcoords="axes fraction",
-                    arrowprops=dict(arrowstyle="->", lw=0.7))
+def arrow(x0, y0, x1, y1):
+    ax0.annotate("", xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle="->", lw=0.7))
 
 
-    box(ax0, 0.00, 0.62, 0.16, 0.30, "quantum reservoir\n(exact density matrix)\n$F_q$ observables", "#dbe9f6", 6.2)
-    box(ax0, 0.00, 0.08, 0.16, 0.30, "classical reservoir\nESN / poly-NARX / Kerr delay\nsizes $F\\leq1000$, 20-draw tuning", "#f6e3db", 6.2)
-    box(ax0, 0.21, 0.62, 0.17, 0.30, "$S$ shots $\\times$ $W$ restarts\nshot-ops $=S\\,W$\n(projective $W{=}30$, online $W{=}1$)", "#dbe9f6", 6.2)
-    box(ax0, 0.21, 0.08, 0.17, 0.30, "same ridge readout,\nvalidation-tuned $\\lambda$", "#eeeeee", 6.2)
-    box(ax0, 0.43, 0.35, 0.14, 0.30, "NMSE$_q(S)$ vs\nNMSE$_{\\rm cls}$ (any size),\nNMSE$_{\\rm eqW}$ ($F\\leq F_q$)", "#eeeeee", 6.2)
-    box(ax0, 0.62, 0.52, 0.38, 0.46, "A: $q(\\infty)<$ cls (all seeds)      a: $q(\\infty)<$ eqW (all seeds)\n$S^*$: shots to reach eqW     $M^*$: ESN size reaching $q(\\infty)$\n"
-                                       "$\\bigstar$: a, $S^*W\\leq3{\\times}10^5$, and $M^*/F_q\\geq10$ or $M^*$ unreached\n◆: A and $S^*_{\\rm cls}W\\leq3{\\times}10^5$", "#fff4d6", 5.9, "DejaVu Sans")
-    box(ax0, 0.62, 0.02, 0.38, 0.42, "oracle input: ✚ = quantum at $2m$ queries/step beats every\nblack-box classical estimator with $\\leq20m$ queries/step,\n$m\\in\\{10^2,10^3\\}$, all seeds", "#e2f0d9", 5.9, "DejaVu Sans")
-    for (x0, y0, x1, y1) in [(0.16, 0.77, 0.21, 0.77), (0.16, 0.23, 0.21, 0.23), (0.38, 0.77, 0.43, 0.55), (0.38, 0.23, 0.43, 0.45), (0.57, 0.5, 0.62, 0.5)]:
-        arrow(ax0, x0, y0, x1, y1)
-    ax0.text(-0.23, 1.02, "(a)", transform=ax0.transAxes, fontsize=9, fontweight="bold", va="top")
+box(0.105, 0.76, "quantum reservoir\n(simulated density matrix)\n$F_q$ observables", "#dbe9f6")
+box(0.105, 0.22, "classical reservoir\nESN / poly-NARX / Kerr delay\n$F\\leq1000$, 20-draw tuning", "#f6e3db")
+box(0.325, 0.76, "$S$ shots $\\times$ $W$ restarts\nshot-ops $=S\\,W$\n$W{=}30$ projective, $W{=}1$ online", "#dbe9f6")
+box(0.325, 0.22, "same ridge readout,\nvalidation-tuned $\\lambda$", "#eeeeee")
+box(0.525, 0.49, "NMSE$_q(S)$ vs\nNMSE$_{\\rm cls}$ (any size),\nNMSE$_{\\rm eqW}$ ($F\\leq F_q$)", "#eeeeee")
+box(0.81, 0.74, "A: $q(\\infty)<$ cls (all seeds)     a: $q(\\infty)<$ eqW (all seeds)\n$S^*$: shots to reach eqW     $M^*$: ESN size reaching $q(\\infty)$\n"
+                "$\\bigstar$: a, $S^*W\\leq3{\\times}10^5$, and $M^*/F_q\\geq10$ or $M^*$ unreached\n◆: A and $S^*_{\\rm cls}W\\leq3{\\times}10^5$", "#fff4d6", 5.6, "DejaVu Sans")
+box(0.81, 0.19, "oracle input: ✚ = quantum at $2m$ queries/step\nbeats every black-box classical estimator with\n$\\leq20m$ queries/step, $m\\in\\{10^2,10^3\\}$, all seeds", "#e2f0d9", 5.6, "DejaVu Sans")
+ARROWS = [(0.2, 0.76, 0.225, 0.76), (0.2, 0.22, 0.25, 0.22), (0.425, 0.76, 0.46, 0.62), (0.4, 0.22, 0.46, 0.38), (0.59, 0.49, 0.635, 0.49)]
+if NARROW:  # same seven boxes at 5 pt in two rows: both reservoir tracks run into the NMSE box in the middle of row 1, the criteria are row 2
+    for t, xy in zip(BOXES, [(0.1155, 0.8125), (0.9005, 0.8125), (0.327, 0.8125), (0.703, 0.8125), (0.5345, 0.8125), (0.3815, 0.2746), (0.7855, 0.2746)]):
+        t.set_position(xy); t.set_fontsize(5.0)
+    ARROWS = [(0.189, 0.8125, 0.218, 0.8125), (0.801, 0.8125, 0.773, 0.8125), (0.436, 0.8125, 0.466, 0.8125), (0.633, 0.8125, 0.604, 0.8125), (0.52, 0.66, 0.52, 0.494)]
+for (x0, y0, x1, y1) in ARROWS:
+    arrow(x0, y0, x1, y1)
+fig.text(0.005, 0.985, "(a)", fontsize=9, fontweight="bold", va="top")
+# self-check: every fitted box lies inside the figure and no two boxes overlap
+fig.canvas.draw(); _r = fig.canvas.get_renderer()
+_ext = [t.get_bbox_patch().get_window_extent(_r) for t in BOXES]
+assert all(fig.bbox.x0 <= e.x0 and e.x1 <= fig.bbox.x1 and fig.bbox.y0 <= e.y0 and e.y1 <= fig.bbox.y1 for e in _ext), "Fig. 1(a): a box leaves the figure"
+assert not any(_ext[a].overlaps(_ext[b]) for a in range(len(_ext)) for b in range(a + 1, len(_ext))), "Fig. 1(a): boxes overlap"
 
-    for j, (key, lab, panel) in enumerate([("cls", "$\\log_{10}$ NMSE$_q(\\infty)$ / best classical (any size)", "(b)"),
-                                            ("eqW", "$\\log_{10}$ NMSE$_q(\\infty)$ / best classical at $F\\leq F_q$", "(c)")]):
-        ax = fig.add_subplot(gs[1, j])
-        Mx = np.array([[np.log10(agg[(c, t)]["q"] / agg[(c, t)][key]) if (c, t) in agg else np.nan for t in tasks] for c in configs])
-        im = ax.imshow(Mx, cmap="RdBu_r", vmin=-2, vmax=2, aspect="auto", interpolation="nearest")
-        ax.set_xticks(range(len(tasks))); ax.set_xticklabels(tasks, rotation=90, fontsize=5)
-        ax.set_yticks(range(len(configs))); ax.set_yticklabels([short(c) for c in configs] if j == 0 else [], fontsize=5)
-        ax.tick_params(length=1.5, pad=1)
-        ax.set_title(lab, fontsize=7, pad=3)
-        for i, c in enumerate(configs):
-            for jj, t in enumerate(tasks):
-                if (c, t) in agg and agg[(c, t)]["scale"]:
-                    ax.add_patch(Rectangle((jj - 0.5, i - 0.5), 1, 1, fill=False, ec="k", lw=1.4))
-                    ax.text(jj, i, "$\\bigstar$", ha="center", va="center", fontsize=5, color="k")
-        ax.text(-0.5 if j == 0 else -0.06, 1.012, panel, transform=ax.transAxes, fontsize=9, fontweight="bold")
-        cb = fig.colorbar(im, ax=ax, fraction=0.025, pad=0.02, aspect=40)
-        cb.ax.tick_params(labelsize=6, length=1.5)
-    fig.savefig(os.path.join(OUT, "fig1_map.pdf"), bbox_inches="tight", pad_inches=0.02)
-    plt.close(fig)
+if NARROW:  # no room for two colour bars: one shared horizontal bar goes into the free corner under the row labels
+    gs = fig.add_gridspec(1, 2, wspace=0.045, left=0.247, right=0.995, top=0.784, bottom=0.083)
+else:
+    gs = fig.add_gridspec(1, 2, wspace=0.12, left=0.235, right=0.985, top=0.845, bottom=0.085)
+for j, (key, lab, panel) in enumerate([("cls", "$\\log_{10}$ NMSE$_q(\\infty)$ / selected classical (any size)", "(b)"),
+                                        ("eqW", "$\\log_{10}$ NMSE$_q(\\infty)$ / selected classical at $F\\leq F_q$", "(c)")]):
+    ax = fig.add_subplot(gs[0, j])
+    Mx = np.array([[np.log10(agg[(c, t)]["q"] / agg[(c, t)][key]) if (c, t) in agg else np.nan for t in cls_tasks] for c in cfg1])
+    im = ax.imshow(Mx, cmap="RdBu_r", vmin=-2, vmax=2, aspect="auto", interpolation="nearest")
+    ax.set_xticks(range(len(cls_tasks))); ax.set_xticklabels(cls_tasks, rotation=90, fontsize=5 if NARROW else 5.5)
+    ax.set_yticks(range(len(cfg1))); ax.set_yticklabels([short(c) for c in cfg1] if j == 0 else [], fontsize=5 if NARROW else 5.5)
+    ax.tick_params(length=1.5, pad=1)
+    ax.set_title(lab.replace(" / ", " /\n") if NARROW else lab, fontsize=7, pad=3)
+    for i_, c in enumerate(cfg1):
+        for jj, t in enumerate(cls_tasks):
+            if agg.get((c, t), {}).get("scale"):
+                ax.add_patch(Rectangle((jj - 0.5, i_ - 0.5), 1, 1, fill=False, ec="k", lw=1.4))
+    if NARROW:
+        ax.text(0.0, 1.012, panel, transform=ax.transAxes, fontsize=9, fontweight="bold", ha="left")
+        continue
+    ax.text(-0.02, 1.012, panel, transform=ax.transAxes, fontsize=9, fontweight="bold", ha="right")
+    cb = fig.colorbar(im, ax=ax, fraction=0.035, pad=0.02, aspect=40)
+    cb.ax.tick_params(labelsize=6, length=1.5)
+if NARROW:
+    cb = fig.colorbar(im, cax=fig.add_axes([0.025, 0.03, 0.19, 0.011]), orientation="horizontal", ticks=[-2, -1, 0, 1, 2])
+    cb.ax.tick_params(labelsize=6, length=1.5)
+fig.savefig(os.path.join(OUT, "fig1_map.pdf"), bbox_inches="tight", pad_inches=0.02)
+plt.close(fig)
 
 
 # ------------------------------------------------------------------ Fig. 2: shot wall by readout family
@@ -228,12 +291,12 @@ if HAVE_FORR:
     for f in FAM_ORDER:
         v = np.array(degr[f])
         ax1.scatter(v[:, 0], v[:, 1], s=5, color=FAM_COL[f], alpha=0.65, lw=0, label=f, zorder=3)
-    lim = (1e-5, 3)
+    lim = (3e-8, 3)
     ax1.plot(lim, lim, "k-", lw=0.6); ax1.plot(lim, [10 * l for l in lim], "k--", lw=0.6); ax1.plot(lim, [100 * l for l in lim], "k:", lw=0.6)
-    ax1.text(2e-5, 3e-4, "10×", fontsize=6, rotation=38); ax1.text(2e-5, 3e-3, "100×", fontsize=6, rotation=38)
+    ax1.text(3e-6, 4.5e-5, "10×", fontsize=6, rotation=33); ax1.text(3e-7, 4.5e-5, "100×", fontsize=6, rotation=33)
     ax1.set_xscale("log"); ax1.set_yscale("log"); ax1.set_xlim(lim); ax1.set_ylim(1e-5, 3)
     ax1.set_xlabel("NMSE with exact expectations"); ax1.set_ylabel("NMSE at $3{\\times}10^5$ shot-ops")
-    ax1.legend(loc="lower right", ncol=1, frameon=False, handletextpad=0.2, borderpad=0.2, markerscale=1.6)
+    ax1.legend(loc="upper left", ncol=1, frameon=False, handletextpad=0.2, borderpad=0.2, markerscale=1.6, fontsize=6)
     ax1.text(-0.25, 1.0, "(a)", transform=ax1.transAxes, fontsize=9, fontweight="bold")
     S = [1e2, 1e3, 1e4, 1e5, 1e6]
     fam_stats = {}
@@ -242,10 +305,11 @@ if HAVE_FORR:
         med = np.median(cv, 0); p90 = np.percentile(cv, 90, 0)
         ax2.plot(S, med, "-o", ms=3, color=FAM_COL[f], label=f)
         ax2.plot(S, p90, ":", color=FAM_COL[f], lw=0.8)
-        fam_stats[f] = dict(n_pairs=len(cv), median_ratio_1e4=round(float(med[2]), 2), p90_ratio_1e4=round(float(p90[2]), 1), max_ratio_1e4=round(float(cv[:, 2].max()), 1),
+        bud = np.array([b_ / q_ for q_, b_ in degr[f]])
+        fam_stats[f] = dict(n_pairs=len(cv), median_ratio_budget=round(float(np.median(bud)), 2), p90_ratio_budget=round(float(np.percentile(bud, 90)), 1), max_ratio_budget=round(float(bud.max()), 1), median_ratio_1e4=round(float(med[2]), 2), p90_ratio_1e4=round(float(p90[2]), 1), max_ratio_1e4=round(float(cv[:, 2].max()), 1),
                             median_ratio_1e5=round(float(med[3]), 2), p90_ratio_1e5=round(float(p90[3]), 1), max_ratio_1e5=round(float(cv[:, 3].max()), 1))
-    ax2.axvline(1e4, color="k", lw=0.6, ls="--"); ax2.axvline(1e5, color="k", lw=0.6, ls="--")
-    ax2.text(1.1e4, 2e2, "$3{\\times}10^5$ shot-ops,\n$W{=}30$", fontsize=6); ax2.text(1.1e5, 2e2, "$W{=}1$", fontsize=6)
+    ax2.axvline(1e4, color="k", lw=0.6, ls="--"); ax2.axvline(3e5, color="k", lw=0.6, ls="--")
+    ax2.text(1.1e4, 2e2, "$3{\\times}10^5$ shot-ops,\n$W{=}30$", fontsize=6); ax2.text(3.3e5, 2e2, "$W{=}1$", fontsize=6)
     ax2.set_xscale("log"); ax2.set_yscale("log"); ax2.set_ylim(0.8, 1e3)
     ax2.set_xlabel("shots per feature $S$"); ax2.set_ylabel("NMSE$(S)$ / NMSE$(\\infty)$")
     ax2.text(-0.25, 1.0, "(b)", transform=ax2.transAxes, fontsize=9, fontweight="bold")
@@ -261,7 +325,10 @@ if HAVE_FORR:
 
 
 # ------------------------------------------------------------------ Fig. 3: Kerr three-way
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(DOUBLE, 2.6), gridspec_kw=dict(wspace=0.4, left=0.09, right=0.99, top=0.9, bottom=0.26))
+if NARROW:  # panels stacked
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(WIDE, 5.2), gridspec_kw=dict(hspace=0.3, left=0.125, right=0.985, top=0.965, bottom=0.115))
+else:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(DOUBLE, 2.6), gridspec_kw=dict(wspace=0.4, left=0.09, right=0.99, top=0.9, bottom=0.26))
 MK = {"D30_chi0.0_eps0.5": ("s", "#7f7f7f", "$D{=}30$, $\\chi{=}0$ (linear control)"), "D30_chi0.3_eps0.5": ("o", "#1f77b4", "$D{=}30$, $\\chi{=}0.3$"),
       "D30_chi1.0_eps0.5": ("^", "#ff7f0e", "$D{=}30$, $\\chi{=}1$"), "D30_chi0.1_eps1.5": ("v", "#2ca02c", "$D{=}30$, $\\chi{=}0.1$, bright"),
       "D100_chi0.3_eps0.5": ("D", "#d62728", "$D{=}100$, $\\chi{=}0.3$")}
@@ -275,11 +342,11 @@ for cfg, (m, col, lab) in MK.items():
     ax1.scatter(xs, ys, marker=m, s=18, color=col, label=lab, lw=0.5, ec="k", zorder=3)
     ratios = np.array(xs) / np.array(ys)
     twin_stats[cfg] = dict(n_tasks=len(xs), meanfield_over_quantum_min=round(float(ratios.min()), 2), meanfield_over_quantum_max=round(float(ratios.max()), 1), meanfield_over_quantum_median=round(float(np.median(ratios)), 2))
-lim = (1e-3, 2)
-ax1.plot(lim, lim, "k-", lw=0.6); ax1.set_xscale("log"); ax1.set_yscale("log"); ax1.set_xlim(lim); ax1.set_ylim(lim)
+lim = (2e-2, 2)
+ax1.plot(lim, lim, "k-", lw=0.6); ax1.set_xscale("log"); ax1.set_yscale("log"); ax1.set_xlim(lim); ax1.set_ylim(3e-6, 2)
 ax1.set_xlabel("NMSE, mean-field twin (identical $D,\\chi,\\kappa,\\varepsilon_0$, mask)"); ax1.set_ylabel("NMSE, quantum Kerr delay line")
-ax1.legend(frameon=False, loc="upper left", handletextpad=0.2, borderpad=0.2)
-ax1.text(-0.2, 1.03, "(a)", transform=ax1.transAxes, fontsize=9, fontweight="bold")
+ax1.legend(frameon=False, loc="lower left", handletextpad=0.2, borderpad=0.2)
+ax1.text(-0.13 if NARROW else -0.2, 1.03, "(a)", transform=ax1.transAxes, fontsize=9, fontweight="bold")
 note("kerr_twin", twin_stats, "results/kerr_twin.json (median over 10 seeds, 10 tasks per configuration; same as results/kerr_twin.md); ratio = mean-field NMSE / quantum NMSE")
 def twin_med(tc):
     vs = [v for k, v in twin.items() if k.rsplit("|", 1)[0] == tc]
@@ -294,17 +361,18 @@ for i, D in enumerate(["D30", "D100"]):
     r_kd, r_cls = [], []
     for tn in TASKS_T:
         recs = [v for k, v in tune.items() if k.startswith(f"{tn}|{D}|")]
-        q = np.median([r["q_test"] for r in recs]); kd = np.median([r["kd_same_D"] for r in recs]); cb = np.median([r["cls_best"] for r in recs])
+        q = np.median([r["q_test"] for r in recs]); kd = np.median([r["kd_same_D"] for r in recs])
+        cb = np.median([(lambda b: b[select(b)]["nmse"])(base[f"{tn}|{k.rsplit('|s', 1)[1]}"]) for k in tune if k.startswith(f"{tn}|{D}|")])  # validation-selected best classical
         r_kd.append(q / kd); r_cls.append(q / cb)
         tune_stats[f"{tn}|{D}"] = dict(tuned_quantum=float(f"{q:.4g}"), tuned_semiclassical_same_D=float(f"{kd:.4g}"), best_classical=float(f"{cb:.3g}"), ratio_q_over_semiclassical=float(f"{q / kd:.3g}"))
     ax2.bar(x + (i - 0.5) * wdt, r_kd, wdt, color=["#1f77b4", "#d62728"][i], label=f"tuned semiclassical, same $D$ ({D[1:]})", lw=0)
-    ax2.scatter(x + (i - 0.5) * wdt, r_cls, marker="_", s=60, color="k", lw=1.0, zorder=4, label="best classical, any size" if i == 0 else None)
+    ax2.scatter(x + (i - 0.5) * wdt, r_cls, marker="_", s=60, color="k", lw=1.0, zorder=4, label="selected classical, any size" if i == 0 else None)
 ax2.axhline(1, color="k", lw=0.6)
-ax2.set_yscale("log"); ax2.set_ylim(0.5, 2e5)
+ax2.set_yscale("log"); ax2.set_ylim(0.3, 2e5)
 ax2.set_xticks(x); ax2.set_xticklabels(TASKS_T, rotation=35, ha="right")
 ax2.set_ylabel("NMSE ratio: tuned quantum / classical")
 ax2.legend(frameon=False, loc="upper left", handletextpad=0.2, borderpad=0.2)
-ax2.text(-0.26, 1.03, "(b)", transform=ax2.transAxes, fontsize=9, fontweight="bold")
+ax2.text(-0.13 if NARROW else -0.26, 1.03, "(b)", transform=ax2.transAxes, fontsize=9, fontweight="bold")
 fig.savefig(os.path.join(OUT, "fig3_kerr.pdf"), bbox_inches="tight", pad_inches=0.02)
 plt.close(fig)
 note("tune_qkerr", tune_stats, "results/tune_qkerr.json (median over 10 seeds; same as results/tune_qkerr.md)")
@@ -320,8 +388,11 @@ if not HAVE_FORR:
 
 if HAVE_FORR:
     HAVE_MM = any(t.startswith("forr_mmx") for t in orc_tasks)  # panel (b) shows the affinely masked family; the unmasked forr_mm family is tabulated only
-    fig, axg = plt.subplots(2, 3, figsize=(DOUBLE, 4.4), gridspec_kw=dict(wspace=0.38, hspace=0.5, left=0.075, right=0.995, top=0.94, bottom=0.1))
-    axes = [axg[0, 0], axg[0, 1], axg[0, 2], axg[1, 0], axg[1, 1], axg[1, 2]]  # rand, mm, kloos, gold, drift, Q* vs N
+    if NARROW:  # 3 rows x 2 columns, panels (a)-(f) still row-major
+        fig, axg = plt.subplots(3, 2, figsize=(WIDE, 5.85), gridspec_kw=dict(wspace=0.36, hspace=0.686, left=0.115, right=0.985, top=0.964, bottom=0.235))
+    else:
+        fig, axg = plt.subplots(2, 3, figsize=(DOUBLE, 4.9), gridspec_kw=dict(wspace=0.38, hspace=0.5, left=0.075, right=0.995, top=0.94, bottom=0.2))
+    axes = list(axg.flat) if NARROW else [axg[0, 0], axg[0, 1], axg[0, 2], axg[1, 0], axg[1, 1], axg[1, 2]]  # rand, mm, kloos, gold, drift, Q* vs N
     QS = [20, 200, 2000, 20000]
     NCOL = {10: "#c6dbef", 12: "#6baed6", 14: "#2171b5", 16: "#08306b"}
     forr_stats = {}
@@ -360,21 +431,22 @@ if HAVE_FORR:
                     ax.plot(QS, kfm, "-x", ms=4, color=NCOL[n], lw=0.8, label="classical, $f$ public (known-$f$)" if n == max(fam_n) else None, zorder=4)
             Qa = anf2_queries(n); anf = b_med(t, f"forr_anf2:{Qa}")
             ax.plot([Qa], [anf], marker="*", ms=7, color=NCOL[n], mec="k", mew=0.4, ls="none", label="classical degree-2 ANF attack" if n == max(fam_n) else None, zorder=5)
-            forr_stats[t] = dict(N=1 << n, quantum_m1e2_1e3_1e4=[float(f"{v:.3g}") for v in qm], quantum_exact=float(f"{q_med(t, 'inf'):.3g}"),
-                                 sqrtN_estimator=SQRTN_KEY, sqrtN_Q20_200_2000_20000=[float(f"{v:.3g}") for v in opt], naive_Q20_200_2000_20000=[float(f"{v:.3g}") for v in nai], anf2=dict(Q=Qa, nmse=float(f"{anf:.3g}")))
+            ex = b_med(t, f"forr_exact:{2 << n}")  # exhaustive control: both truth tables read (2N queries), Phi_t exact
+            if (2 << n) <= 4e4:
+                ax.plot([2 << n], [ex], marker="D", ms=4, color=NCOL[n], mec="k", mew=0.4, ls="none", zorder=5)
+            forr_stats[t] = dict(N=1 << n, quantum_m1e2_1e3_1e4=[float(f"{v:.4g}") for v in qm], quantum_exact=float(f"{q_med(t, 'inf'):.4g}"),
+                                 sqrtN_estimator=SQRTN_KEY, sqrtN_Q20_200_2000_20000=[float(f"{v:.4g}") for v in opt], naive_Q20_200_2000_20000=[float(f"{v:.4g}") for v in nai], anf2=dict(Q=Qa, nmse=float(f"{anf:.4g}")),
+                                 exhaustive=dict(Q=2 << n, nmse=float(f"{ex:.4g}")))
             if fam in ("rand", "mmx", "kloos"):
                 qs_ = next((Q for Q, v in zip(QS, opt) if v <= qm[0]), np.inf)  # first classical budget whose median <= quantum at 200 queries
                 lq, lo = np.log10(QS), np.log10(opt)
                 qi = 10 ** np.interp(np.log10(qm[0]), lo[::-1], lq[::-1]) if qm[0] >= opt[-1] else np.inf  # log-log interpolated crossing
                 qstar.setdefault(fam, []).append((n, qs_, qi))
-        ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(12, 4e4); ax.set_ylim(1e-4, 2)
+        ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(12, 4e4); ax.set_ylim(5e-4, 2)
         ax.set_xlabel("oracle queries per step"); ax.set_title(title, fontsize=7.5)
     axes[0].set_ylabel("NMSE (mean of 3 targets)")
-    for a_ in axes[:4]:
-        if a_.axison:
-            a_.legend(frameon=False, loc="lower left", handletextpad=0.2, borderpad=0.2, fontsize=5)
     ax = axes[4]
-    for n, col in [(12, "#6baed6"), (16, "#08306b")]:
+    for n, col in [(12, NCOL[12]), (16, NCOL[16])]:
         t = f"drift_kloos_n{n}"
         qm = [q_med(t, k) for k in ["1e+02", "1e+03", "1e+04"]]
         opt = [b_med(t, f"{SQRTN_KEY}:{Q}") for Q in QS]; nai = [b_med(t, f"forr_naive:{Q}") for Q in QS]; wb = [b_med(t, f"forr_wb:{Q}") for Q in QS]
@@ -382,11 +454,10 @@ if HAVE_FORR:
         ax.plot(QS, opt, "--s", ms=3, mfc="none", color=col, label=f"black-box $\\sqrt{{N}}$ all-pairs, $n={n}$")
         ax.plot(QS, nai, ":", color=col, lw=0.8, label="black-box naive" if n == 16 else None)
         ax.plot(QS, wb, "-.^", ms=3, color=col, mfc="w", label=f"white-box (knows ideal $g$), $n={n}$")
-        forr_stats[t] = dict(N=1 << n, quantum_m1e2_1e3_1e4=[float(f"{v:.3g}") for v in qm], quantum_exact=float(f"{q_med(t, 'inf'):.3g}"),
-                             sqrtN_estimator=SQRTN_KEY, sqrtN_Q20_200_2000_20000=[float(f"{v:.3g}") for v in opt], naive_Q20_200_2000_20000=[float(f"{v:.3g}") for v in nai], whitebox_Q20_200_2000_20000=[float(f"{v:.3g}") for v in wb])
-    ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(12, 4e4); ax.set_ylim(1e-4, 2)
+        forr_stats[t] = dict(N=1 << n, quantum_m1e2_1e3_1e4=[float(f"{v:.4g}") for v in qm], quantum_exact=float(f"{q_med(t, 'inf'):.4g}"),
+                             sqrtN_estimator=SQRTN_KEY, sqrtN_Q20_200_2000_20000=[float(f"{v:.4g}") for v in opt], naive_Q20_200_2000_20000=[float(f"{v:.4g}") for v in nai], whitebox_Q20_200_2000_20000=[float(f"{v:.4g}") for v in wb])
+    ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(12, 4e4); ax.set_ylim(5e-4, 2)
     ax.set_xlabel("oracle queries per step"); ax.set_ylabel("NMSE (mean of 2 targets)"); ax.set_title("Drift monitoring (fixed $f$)", fontsize=8)
-    ax.legend(frameon=False, loc="lower left", handletextpad=0.2, borderpad=0.2, fontsize=5)
     ax = axes[5]
     FC = {"rand": ("#08306b", "o", "fresh random"), "mmx": ("#d62728", "s", "fresh masked Maiorana--McFarland"), "kloos": ("#7f7f7f", "^", "fixed Kloosterman")}
     for fam, pts in qstar.items():
@@ -398,6 +469,7 @@ if HAVE_FORR:
             if not np.isfinite(q):
                 ax.annotate("", xy=(N_, 3.5e4), xytext=(N_, 2e4), arrowprops=dict(arrowstyle="->", color=FC[fam][0], lw=0.8))
     Nn = np.logspace(3, 6.3, 50); v = (1 - 0.8 ** 2) / 100
+    ax.plot(Nn, 2 * Nn, "k:", lw=0.9, label="exhaustive table read, $Q=2N$")
     ax.plot(Nn, (2 / v) * (1 + np.sqrt(1 + Nn * v)), "k--", lw=0.7, label="$4/Q+4N/Q^2=(1-\\Phi^2)/m$, $m{=}100$, $\\Phi{=}0.8$")
     slopes = {}
     for fam, pts in qstar.items():
@@ -407,15 +479,35 @@ if HAVE_FORR:
     note("query_crossover_exponent", slopes, "log-log slope of the interpolated Q* against N (paper/numbers.json query_crossover_by_family)")
     ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(5e2, 2e6); ax.set_ylim(1e2, 5e4)
     ax.set_xlabel("$N=2^n$"); ax.set_ylabel("classical queries matching\nquantum at 200 queries")
-    ax.legend(frameon=False, loc="lower right", handletextpad=0.2, borderpad=0.2, fontsize=5)
-    note("query_crossover_by_family", {fam: [dict(n=n, Q_star_grid=(None if np.isinf(a_) else a_), Q_star_interp=(None if np.isinf(b_) else round(float(b_)))) for n, a_, b_ in sorted(pts)] for fam, pts in qstar.items()}, "results/baselines.json " + SQRTN_KEY + " medians vs quantum m=100 (map.jsonl); grid = first Q in {20,200,2000,20000} with median <= quantum; interp = log-log interpolation")
+    if NARROW:  # at 6 pt this key is wider than the panel: it goes under panel (f), beside the shared key
+        ax.legend(frameon=False, loc="upper right", bbox_to_anchor=(1.03, -0.39), handletextpad=0.2, borderpad=0.2, labelspacing=0.35, fontsize=6)
+    else:
+        ax.legend(frameon=False, loc="lower right", handletextpad=0.2, borderpad=0.2, fontsize=5)
+    note("query_crossover_by_family", {fam: [dict(n=n, Q_star_grid=(None if np.isinf(a_) else a_), Q_star_interp=(None if np.isinf(b_) else round(float(b_))), exhaustive_2N=2 << n,
+                                                  Q_star_any_estimator=(round(float(min(b_, 2 << n))) if np.isfinite(min(b_, 2 << n)) and min(b_, 2 << n) <= 2e4 else None))
+                                             for n, a_, b_ in sorted(pts)] for fam, pts in qstar.items()},
+         "baselines.json " + SQRTN_KEY + " medians vs quantum m=100 (map.jsonl); grid = first Q in {20,200,2000,20000} with median <= quantum; interp = log-log interpolation (all-pairs estimator only); Q_star_any_estimator = min(interp, 2N) where it lies within the 2e4 grid: the exhaustive table read is exact at 2N queries")
     for ax, p in zip(axes, "abcdef"):
-        ax.text(-0.3, 1.05, f"({p})", transform=ax.transAxes, fontsize=9, fontweight="bold")
+        ax.text(-0.27 if NARROW else -0.3, 1.08 if NARROW else 1.05, f"({p})", transform=ax.transAxes, fontsize=9, fontweight="bold")
+        if NARROW: ax.yaxis.label.set_size(6.5)  # y-labels must not be longer than the 1-inch-tall narrow panels
+    from matplotlib.lines import Line2D
+    hs = [Line2D([], [], color=NCOL[n], lw=2.5, label=f"$n={n}$") for n in sorted(NCOL)]
+    hs += [Line2D([], [], color="k", marker="o", ms=3.5, ls="-", label="quantum circuit"),
+           Line2D([], [], color="k", marker="s", ms=3, mfc="none", ls="--", label="classical all-pairs ($\\sqrt{N}$ queries)"),
+           Line2D([], [], color="k", ls=":", lw=0.8, label="classical naive sampling"),
+           Line2D([], [], color="k", marker="x", ms=4, ls="-", lw=0.8, label="classical, $f$ public (known-$f$)"),
+           Line2D([], [], color="k", marker="^", ms=3, mfc="w", ls="-.", label="classical white-box monitor"),
+           Line2D([], [], color="k", marker="*", ms=7, ls="none", label="classical degree-2 ANF attack"),
+           Line2D([], [], color="w", marker="D", ms=4, mec="k", mew=0.4, ls="none", label="classical exhaustive read ($2N$ queries)")]
+    if NARROW:
+        fig.legend(handles=hs, loc="lower left", ncol=2, frameon=False, fontsize=6, handletextpad=0.4, columnspacing=1.2, labelspacing=0.35, bbox_to_anchor=(0.02, -0.005))
+    else:
+        fig.legend(handles=hs, loc="lower center", ncol=6, frameon=False, fontsize=6, handletextpad=0.4, columnspacing=1.2, bbox_to_anchor=(0.5, -0.005))
     fig.savefig(os.path.join(OUT, "fig4_forrelation.pdf"), bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
     for t in orc_tasks:
         if t in forr_stats and any(k.startswith("forr_full") for k in base[f"{t}|0"]):
-            forr_stats[t]["full_info_same_grid"] = float(f"{b_med(t, next(k for k in base[f'{t}|0'] if k.startswith('forr_full'))):.3g}")
+            forr_stats[t]["full_info_same_grid"] = float(f"{b_med(t, next(k for k in base[f'{t}|0'] if k.startswith('forr_full'))):.4g}")
     note("forrelation", forr_stats, "results/map.jsonl (forr_qrc rows) + results/baselines.json; medians over all seeds (10 for Forrelation-family tasks); same as results/forr_matched.md")
 
     # ✚ query wins (same rule as scripts/forr_report.py)
@@ -461,7 +553,7 @@ with open(os.path.join(OUT, "tab_tasks.tex"), "w") as fh:
     fh.write("\\begin{tabular}{lrrrrlll}\n\\hline task & $d_{\\rm in}$ & $d_{\\rm out}$ & $T_{\\rm train}$ & $T_{\\rm test}$ & best quantum ($F_q$) & NMSE$_q$ & best classical (NMSE) \\\\ \\hline\n")
     for t in tasks:
         tk = TT[t]; bq = bestq[t]
-        cname = min(base[f"{t}|0"], key=lambda k: base[f"{t}|0"][k]["nmse"])
+        cname = select(base[f"{t}|0"])
         fh.write(f"{t.replace('_', '\\_')} & {tk['u'].shape[1]} & {tk['y'].shape[1]} & {tk['T_train']} & {tk['T_test']} & {bq['config'].replace('_', '\\_')} ({bq['Fq']}) & {bq['q']:.3g} & {cname.replace('_', '\\_')} ({bq['cls']:.3g}) \\\\\n")
     fh.write("\\hline\n\\end{tabular}\n")
 
@@ -500,13 +592,27 @@ axis["two_mode_cv_mg10"] = {c: cell(c, "mg10")["q"] for c in ["cv2_cascade_kerr0
 axis["two_mode_cv_mg10_eqW"] = cell("cv2_cascade_kerr0.5_fock", "mg10")["eqW"]
 axis["kerr_delay_D10_mg10_baseline"] = float(f"{np.median([base[f'mg10|{s}']['kerr_delay:10']['nmse'] for s in range(3)]):.3g}")
 axis["noise_tasks_best_quantum_vs_cls"] = {t: dict(q=float(f"{bestq[t]['q']:.3g}"), cls=float(f"{bestq[t]['cls']:.3g}"), config=bestq[t]["config"]) for t in ["xor_n5", "xprod_n5", "narma10_n5", "mc30_n5", "xor", "xprod"]}
-for t in ["narma10", "mg10", "mg20"]:
-    axis[f"weak_vs_projective_{t}"] = dict(projective_zz_S1e4=float(f"{np.median([r['curve']['1e+04'] for r in rows if r['config']=='spin_reset_rand_N6_zz' and r['task']==t]):.3g}"),
-                                           weak03_S1e5=float(f"{np.median([r['curve']['1e+05'] for r in rows if r['config']=='spin_reset_rand_N6_zz_weak0.3' and r['task']==t]):.3g}"),
-                                           weak06_S1e5=float(f"{np.median([r['curve']['1e+05'] for r in rows if r['config']=='spin_reset_rand_N6_zz_weak0.6' and r['task']==t]):.3g}"),
-                                           weak01_S1e5=float(f"{np.median([r['curve']['1e+05'] for r in rows if r['config']=='spin_reset_rand_N6_zz_weak0.1' and r['task']==t]):.3g}"),
-                                           projective_zz_S1e6=float(f"{np.median([r['curve']['1e+06'] for r in rows if r['config']=='spin_reset_rand_N6_zz' and r['task']==t]):.3g}"),
-                                           weak03_S1e6=float(f"{np.median([r['curve']['1e+06'] for r in rows if r['config']=='spin_reset_rand_N6_zz_weak0.3' and r['task']==t]):.3g}"))
+MC = defaultdict(dict)  # scripts/model_checks.py records, by section
+mc_path = os.path.join(RES, "model_checks.jsonl")
+if os.path.exists(mc_path):
+    for l in open(mc_path):
+        d = json.loads(l); MC[d["section"]][d["key"]] = d
+
+
+def _wm(cfg, t, key):  # median over seeds 0-2 (the seeds of the model-check runs) of a map curve value
+    return float(f"{np.median([r['curve'][key] for r in rows if r['config'] == cfg and r['task'] == t and r['seed'] < 3]):.3g}")
+
+
+for t in ["narma10", "narma20", "mg10", "mg20", "mc30", "xor", "xprod", "lorenz_uni"]:
+    pc = [MC["weakeq"][f"weakeq|{t}|{s_}"] for s_ in range(3) if f"weakeq|{t}|{s_}" in MC["weakeq"]]
+    if not pc:
+        continue
+    # equal expenditure 3e5 shot-operations per step: projective S = 1e4 with W = 30 replays, online S = 3e5 with W = 1
+    axis[f"weak_vs_projective_{t}"] = dict(projective_zz_S1e4_same_shot_cov=float(f"{np.median([x['projective_cov']['1e+04'] for x in pc]):.3g}"),
+                                           projective_zz_S1e4_independent=float(f"{np.median([x['projective_indep']['1e+04'] for x in pc]):.3g}"),
+                                           weak01_S3e5=_wm("spin_reset_rand_N6_zz_weak0.1", t, "3e+05"), weak03_S3e5=_wm("spin_reset_rand_N6_zz_weak0.3", t, "3e+05"), weak06_S3e5=_wm("spin_reset_rand_N6_zz_weak0.6", t, "3e+05"),
+                                           projective_zz_S1e6_same_shot_cov=float(f"{np.median([x['projective_cov']['1e+06'] for x in pc]):.3g}"),
+                                           weak03_S1e6=_wm("spin_reset_rand_N6_zz_weak0.3", t, "1e+06"), weak03_exact=_wm("spin_reset_rand_N6_zz_weak0.3", t, "inf"), projective_exact=float(f"{np.median([x['exact'] for x in pc]):.3g}"))
 qin = {}
 for t in ["qin_local", "qin_full", "qin_local_S", "qin_full_S"]:
     qin[t] = dict(polynarx_3_2=float(f"{np.median([base[f'{t}|{s}']['polynarx:(3, 2)']['nmse'] for s in range(3)]):.3g}"), esn_300=float(f"{np.median([base[f'{t}|{s}']['esn:300']['nmse'] for s in range(3)]):.3g}"),
@@ -606,6 +712,77 @@ if os.path.exists(mma_path):
                 att[f"forr_{fam}_n{n}"] = dict(n_seeds=len(ks), max_abs_err=max(mma[k]["max_abs_err_phi"] for k in ks), frac_steps_wrong_median=round(float(np.median([mma[k].get("frac_steps_wrong", 0.0) for k in ks])), 3),
                                                 max_queries=max(mma[k]["max_queries"] for k in ks), mean_queries=round(float(np.mean([mma[k]["mean_queries"] for k in ks])), 1), nmse_median=float(f"{np.median([mma[k]['nmse'] for k in ks]):.3g}"))
     rev["mm_attack"] = att
+# (x) model checks (scripts/model_checks.py): medians and maxima over the listed (task, seed) jobs
+chk = {}
+by = defaultdict(list)
+for k, d in MC["split"].items():
+    by[k.split("|")[1]].append(d)
+chk["split"] = {c: dict(n_jobs=len(v), substeps=sorted(int(k) for k in v[0]["nmse"]),
+                        feature_dev_k1_vs_finest_max=round(max(d["dev_vs_finest"]["1"] for d in v), 4), feature_dev_k1_vs_finest_median=round(float(np.median([d["dev_vs_finest"]["1"] for d in v])), 4),
+                        feature_dev_k2_vs_finest_max=round(max(d["dev_vs_finest"]["2"] for d in v), 4),
+                        nmse_k1_over_finest_median=round(float(np.median([d["nmse"]["1"] / d["nmse"][str(max(int(k) for k in d["nmse"]))] for d in v])), 3),
+                        nmse_k1_over_finest_range=[round(float(f(np.array([d["nmse"]["1"] / d["nmse"][str(max(int(k) for k in d["nmse"]))] for d in v]))), 3) for f in (np.min, np.max)],
+                        exact=next((d["exact"] for d in v if "exact" in d), None)) for c, v in by.items()}
+by = defaultdict(list)
+for k, d in MC["replay"].items():
+    by[k.split("|")[1]].append(d)
+chk["replay"] = {c: {W: dict(n_jobs=sum(W in d for d in v), feature_dev_max=round(max(d[W]["dev"] for d in v if W in d), 4),
+                             nmse_over_full_median=round(float(np.median([d[W]["nmse"] / d["full"]["nmse"] for d in v if W in d])), 3),
+                             nmse_over_full_range=[round(float(f(np.array([d[W]["nmse"] / d["full"]["nmse"] for d in v if W in d]))), 3) for f in (np.min, np.max)],
+                             nmse_1e4_over_full_1e4_median=round(float(np.median([d[W]["nmse_1e4"] / d["full"]["nmse_1e4"] for d in v if W in d])), 3))
+                         for W in ("W10", "W30", "W100", "W300") if any(W in d for d in v)} for c, v in by.items()}
+by = defaultdict(list)
+for k, d in MC["kerrc"].items():
+    by[k.split("|")[1]].append(d)
+rng_ = lambda x: [round(float(f(np.array(x))), 4) for f in (np.min, np.max)]
+chk["kerr"] = {c: dict(n_jobs=len(v), fock_levels_map_and_refined=v[0]["dims"], max_photon=round(max(d["max_photon"] for d in v), 2),
+                       feature_dev_grid65_vs_129_max=float(f"{max(d['dev']['grid65'] for d in v):.2g}"), feature_dev_cutoff_max=float(f"{max(d['dev']['dref'] for d in v):.2g}"),
+                       nmse_map_over_refined_cutoff_range=rng_([d["nmse"]["map"] / d["nmse"]["dref"] for d in v]),
+                       **({"chi0_fock_code_vs_meanfield": dict(feature_dev_16_levels_max=float(f"{max(d['meanfield']['dev_map'] for d in v):.2g}"), feature_dev_32_levels_max=float(f"{max(d['meanfield']['dev_dref'] for d in v):.2g}"),
+                                                             nmse_32_levels_over_meanfield_range=rng_([d["nmse"]["dref"] / d["meanfield"]["nmse"] for d in v]))} if "meanfield" in v[0] else {})) for c, v in by.items()}
+by = defaultdict(list)
+for k, d in MC["kerrc_tuned"].items():
+    by["D" + k.split("|")[3]].append(d)
+chk["kerr_tuned"] = {D: dict(n_jobs=len(v), max_photon=round(max(d["max_photon"] for d in v), 2), feature_dev_16_vs_32_levels_max=float(f"{max(d['dev']['dref'] for d in v):.2g}"),
+                             feature_dev_16_vs_32_levels_median=float(f"{np.median([d['dev']['dref'] for d in v]):.2g}"),
+                             nmse_16_over_32_levels_range=rng_([d["nmse"]["map"] / d["nmse"]["dref"] for d in v])) for D, v in by.items()}
+by = defaultdict(list)
+for k, d in MC["cvdim"].items():
+    by[k.split("|")[1]].append(d)
+chk["cv_cutoff"] = {c: dict(n_jobs=len(v), fock_levels_map_and_refined=v[0]["dims"], feature_dev_max=float(f"{max(d['dev']['dref'] for d in v):.2g}"),
+                            nmse_map_over_refined_range=rng_([d["nmse"]["map"] / d["nmse"]["dref"] for d in v])) for c, v in by.items()}
+rev["model_checks"] = chk
+
+
+# Table of oracle-input results (tab_forr.tex): medians over seeds, two significant figures, same sources as the notes above
+def _f2(v):
+    from decimal import Decimal, ROUND_HALF_UP
+    d_ = Decimal(repr(float(v))); q_ = d_.quantize(Decimal(1).scaleb(d_.adjusted() - 1), rounding=ROUND_HALF_UP)  # two significant figures, half up
+    t_ = format(q_.quantize(Decimal(1).scaleb(q_.adjusted() - 1)), "f")  # 0.997 -> 1.0, not 1.00
+    return t_ + ("0" if "." in t_ else ".0") if len(t_.lstrip("0.").replace(".", "")) < 2 else t_
+
+
+if HAVE_FORR and "knownf" in rev and "mm_attack" in rev:
+    qw = set(numbers["query_wins"]["value"]["tasks"]); L = []
+    rev["forr_mm"] = {}
+    for n in range(10, 18, 2):  # the unmasked Maiorana-McFarland family is tabulated but not plotted
+        t = f"forr_mm_n{n}"; anf = next(k for k in base[f"{t}|0"] if k.startswith("forr_anf2"))
+        rev["forr_mm"][t] = forr_stats[t] = dict(quantum_m1e2_1e3_1e4=[float(f"{q_med(t, k):.4g}") for k in ["1e+02", "1e+03", "1e+04"]],
+                                                  sqrtN_Q20_200_2000_20000=[float(f"{b_med(t, f'{SQRTN_KEY}:{Q}'):.4g}") for Q in QS], anf2=dict(nmse=float(f"{b_med(t, anf):.4g}")))
+    for fam, lab, ns in [("forr_rand", "Fresh", range(10, 22, 2)), ("forr_mmx", "MMx", range(10, 18, 2)), ("forr_mm", "MM", range(10, 18, 2)), ("forr_kloos", "Kloos.\\", range(10, 22, 2)),
+                         ("forr_gold", "Gold", (10, 16)), ("drift_kloos", "Drift", (12, 16))]:
+        if fam == "forr_kloos":
+            L.append("\\hline")
+        for n in ns:
+            t = f"{fam}_n{n}"; st = forr_stats[t]; qm = st["quantum_m1e2_1e3_1e4"]; cl = st["sqrtN_Q20_200_2000_20000"]
+            if fam == "drift_kloos":
+                last = f"WB {_f2(st['whitebox_Q20_200_2000_20000'][1])}"
+            else:
+                first = _f2(rev["mm_attack"][t]["nmse_median"]) if fam == "forr_mm" else (_f2(rev["knownf"][t]["knownf_Q20_200_2000_20000"][1]) if fam in ("forr_kloos", "forr_gold") else "--")
+                last = f"{first} / {_f2(st['anf2']['nmse'])}"
+            mark = ("($\\plus$)" if fam == "forr_mm" else "$\\plus$") if t in qw else ""
+            L.append(f"{lab} $n{{=}}{n}$ & {_f2(qm[0])} & {_f2(qm[1])} & {_f2(cl[1])} & {_f2(cl[3])} & {last} & {mark} \\\\")
+    open(os.path.join(OUT, "tab_forr.tex"), "w").write("\n".join(L) + "\n\\bottomrule\n")  # the rule is written here: \input is not expandable before \bottomrule
 note("review_numbers", rev, "recomputed after the adversarial panel; sources: results/map.jsonl, baselines.json, tune_qkerr.json, kerr_twin.json, forr_knownf.json, tune_meanfield.json")
 json.dump(numbers, open(os.path.join(OUT, "numbers.json"), "w"), indent=1, default=float)
 print(json.dumps(rev, indent=1, default=str)[:6000])
@@ -637,7 +814,7 @@ def V_of(c):
 
 def q_at(curve, S):
     """log-log interpolation of the shot curve at shot count S (clipped to the simulated grid)."""
-    xs = np.array([1e2, 1e3, 1e4, 1e5, 1e6]); ys = np.array([curve[k] for k in SHOTS])
+    ks = sorted((k for k in curve if k != "inf"), key=float); xs = np.array([float(k) for k in ks]); ys = np.array([curve[k] for k in ks])
     S = float(np.clip(S, xs[0], xs[-1]))
     return float(10 ** np.interp(np.log10(S), np.log10(xs), np.log10(ys)))
 

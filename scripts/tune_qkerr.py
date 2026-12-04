@@ -6,11 +6,12 @@ import json, os, sys
 from concurrent.futures import ProcessPoolExecutor, as_completed
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from qrcfit.tasks import all_tasks
+from qrcfit.tasks import get_task
 from qrcfit.reservoirs import KerrDelayQ
 from qrcfit.evaluate import val_test, shot_curve
+from qrcfit.baselines import select
 
-ROOT = os.path.join(os.path.dirname(__file__), "..", "results")
+ROOT = os.environ.get("QRCFIT_RESULTS") or os.path.join(os.path.dirname(__file__), "..", "results")
 TASKS = ["narma10", "mg10", "mc30", "xor_n5", "lorenz_multi", "narma20", "xprod_n5", "mg10_small"]
 SEEDS = int(sys.argv[1]) if len(sys.argv) > 1 else 3
 
@@ -18,7 +19,7 @@ SEEDS = int(sys.argv[1]) if len(sys.argv) > 1 else 3
 def job(tn, seed):
     """Both D values for one (task, seed); classical baselines for an uncached seed are computed once in memory."""
     base = json.load(open(os.path.join(ROOT, "baselines.json")))
-    t = all_tasks(seed)[tn]
+    t = get_task(tn, seed, False)
     bl = base.get(f"{tn}|{seed}")
     if bl is None:
         from qrcfit.baselines import all_baselines
@@ -39,7 +40,7 @@ def job(tn, seed):
         X, V = best[3]
         c = shot_curve(X, V, t, np.random.default_rng(seed), [1e3, 1e4, np.inf])
         res[f"{tn}|D{D}|s{seed}"] = dict(q_test=best[1], q_1e3=c[1e3], q_1e4=c[1e4], params=best[2], kd_same_D=bl[f"kerr_delay:{D}"]["nmse"],
-                                         cls_best=min(v["nmse"] for v in bl.values()), cls_name=min(bl, key=lambda k: bl[k]["nmse"]))
+                                         cls_best=bl[select(bl)]["nmse"], cls_name=select(bl))  # validation-selected best classical
     return res
 
 

@@ -1,28 +1,32 @@
 {
  "forr_gold_n10|0": {
   "forr_knownf:20": {
-   "nmse": 0.024985932608913703,
+   "nmse": 0.024989416449400642,
+   "val": 0.010659153558260873,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.003097040969301861,
-   "F": 20,
+   "nmse": 0.00368651055449841,
+   "val": 0.002469946002939215,
+   "F": 100,
    "family": "forr_knownf",
    "size": 200,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.00237756136832036,
+   "nmse": 0.002398099658732751,
+   "val": 0.0021052524969992358,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.001955497255185087,
+   "nmse": 0.0019626295572580826,
+   "val": 0.0021278616284805744,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -31,58 +35,66 @@
  },
  "forr_gold_n10|1": {
   "forr_knownf:20": {
-   "nmse": 0.014626237919346268,
+   "nmse": 0.014585337577792718,
+   "val": 0.009373331563389516,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0024892392979477132,
+   "nmse": 0.0024152539016753633,
+   "val": 0.002099225647619558,
    "F": 100,
    "family": "forr_knownf",
    "size": 200,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0022947991980354432,
-   "F": 20,
+   "nmse": 0.006375180767208099,
+   "val": 0.001707118656585043,
+   "F": 100,
    "family": "forr_knownf",
    "size": 2000,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0021991034939260767,
-   "F": 20,
+   "nmse": 0.01188851475474908,
+   "val": 0.001499289815750731,
+   "F": 100,
    "family": "forr_knownf",
    "size": 20000,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   }
  },
  "forr_gold_n10|2": {
   "forr_knownf:20": {
-   "nmse": 0.017914827351233276,
+   "nmse": 0.017861435030913676,
+   "val": 0.012592776972254556,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0020106247044795393,
-   "F": 20,
+   "nmse": 0.0024308926722465545,
+   "val": 0.001910640852489081,
+   "F": 100,
    "family": "forr_knownf",
    "size": 200,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0012658629458981256,
+   "nmse": 0.0013307235218314416,
+   "val": 0.0014110919908775176,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0011488704619400283,
+   "nmse": 0.0012375264209962666,
+   "val": 0.0011755866660401687,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -91,58 +103,66 @@
  },
  "forr_gold_n10|3": {
   "forr_knownf:20": {
-   "nmse": 0.015038243980029543,
+   "nmse": 0.015043797592028911,
+   "val": 0.014422349116432857,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0023260192634985077,
+   "nmse": 0.002327115152845606,
+   "val": 0.001867582678150784,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0017915797150468988,
-   "F": 100,
+   "nmse": 0.0020388260024285895,
+   "val": 0.0016404720841728681,
+   "F": 20,
    "family": "forr_knownf",
    "size": 2000,
-   "readout": "kerr_delay:100"
+   "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0019192200247058436,
-   "F": 100,
+   "nmse": 0.002069870020468986,
+   "val": 0.0016620145658927943,
+   "F": 20,
    "family": "forr_knownf",
    "size": 20000,
-   "readout": "kerr_delay:100"
+   "readout": "polynarx:(20, 2)"
   }
  },
  "forr_gold_n10|4": {
   "forr_knownf:20": {
-   "nmse": 0.036125512512985104,
+   "nmse": 0.03611770288976323,
+   "val": 0.011652961937745994,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0014496301593186851,
+   "nmse": 0.0014425036378948356,
+   "val": 0.0007987158852185883,
    "F": 300,
    "family": "forr_knownf",
    "size": 200,
    "readout": "esn:300"
   },
   "forr_knownf:2000": {
-   "nmse": 0.000957140773794674,
+   "nmse": 0.0009513571562987209,
+   "val": 0.00045281083812705327,
    "F": 300,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "esn:300"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0008162020838931055,
+   "nmse": 0.0008138525820410342,
+   "val": 0.00031269733473329384,
    "F": 300,
    "family": "forr_knownf",
    "size": 20000,
@@ -151,28 +171,32 @@
  },
  "forr_gold_n10|5": {
   "forr_knownf:20": {
-   "nmse": 0.02336359788461964,
-   "F": 300,
+   "nmse": 0.024309545743273552,
+   "val": 0.035181709479973185,
+   "F": 100,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:300"
+   "readout": "esn:100"
   },
   "forr_knownf:200": {
-   "nmse": 0.001821616823726803,
+   "nmse": 0.0018218483287270743,
+   "val": 0.0031652719239278018,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0015886441821698313,
+   "nmse": 0.0015900594402602566,
+   "val": 0.001878652360503662,
    "F": 20,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0016354961400706664,
+   "nmse": 0.0016328599962505818,
+   "val": 0.002273653621769361,
    "F": 20,
    "family": "forr_knownf",
    "size": 20000,
@@ -181,28 +205,32 @@
  },
  "forr_gold_n10|6": {
   "forr_knownf:20": {
-   "nmse": 0.007743605219407395,
+   "nmse": 0.007816392901536557,
+   "val": 0.013892900809537858,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0011743645329039176,
+   "nmse": 0.0011052542419098985,
+   "val": 0.0025706515400031227,
    "F": 100,
    "family": "forr_knownf",
    "size": 200,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0006865968370832358,
+   "nmse": 0.0005610339845775295,
+   "val": 0.0011636026833449385,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0005222080047283645,
+   "nmse": 0.00041111202791370145,
+   "val": 0.0008407212065003167,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -211,28 +239,32 @@
  },
  "forr_gold_n10|7": {
   "forr_knownf:20": {
-   "nmse": 0.020715403124997003,
-   "F": 300,
+   "nmse": 0.025844571203155958,
+   "val": 0.01874748913572727,
+   "F": 100,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:300"
+   "readout": "esn:100"
   },
   "forr_knownf:200": {
-   "nmse": 0.002868955442184053,
+   "nmse": 0.002869464844111266,
+   "val": 0.0021936354895601127,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0022440342932961268,
+   "nmse": 0.002187177632311406,
+   "val": 0.0017914518807700846,
    "F": 20,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.002502081687005296,
+   "nmse": 0.002320978906855778,
+   "val": 0.0018058447259516831,
    "F": 20,
    "family": "forr_knownf",
    "size": 20000,
@@ -241,28 +273,32 @@
  },
  "forr_gold_n10|8": {
   "forr_knownf:20": {
-   "nmse": 0.012221519924708726,
+   "nmse": 0.012302057676777889,
+   "val": 0.021876785205227244,
    "F": 100,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:100"
   },
   "forr_knownf:200": {
-   "nmse": 0.0015326749942388166,
+   "nmse": 0.0015320272728178653,
+   "val": 0.002217920818805583,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0013456512649568295,
+   "nmse": 0.001344938864724309,
+   "val": 0.0019605554677145825,
    "F": 20,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0010988170451912496,
+   "nmse": 0.0010969553095332093,
+   "val": 0.0013242667512504914,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -271,58 +307,66 @@
  },
  "forr_gold_n10|9": {
   "forr_knownf:20": {
-   "nmse": 0.01619050742976082,
+   "nmse": 0.015424083327098331,
+   "val": 0.01176500600146753,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.002190439719044573,
-   "F": 20,
+   "nmse": 0.004592532851869428,
+   "val": 0.0015476584430591837,
+   "F": 100,
    "family": "forr_knownf",
    "size": 200,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.00196845945632573,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 2000,
-   "readout": "polynarx:(20, 2)"
-  },
-  "forr_knownf:20000": {
-   "nmse": 0.001979494215086628,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 20000,
-   "readout": "polynarx:(20, 2)"
-  }
- },
- "forr_gold_n12|0": {
-  "forr_knownf:20": {
-   "nmse": 0.031160440579731007,
-   "F": 300,
-   "family": "forr_knownf",
-   "size": 20,
-   "readout": "esn:300"
-  },
-  "forr_knownf:200": {
-   "nmse": 0.0029900146418276284,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 200,
-   "readout": "polynarx:(20, 2)"
-  },
-  "forr_knownf:2000": {
-   "nmse": 0.002336385414633453,
+   "nmse": 0.00255766479923665,
+   "val": 0.0010403960953354384,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0018274336401363648,
+   "nmse": 0.0025437828057122748,
+   "val": 0.0011802270864376655,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 20000,
+   "readout": "kerr_delay:100"
+  }
+ },
+ "forr_gold_n12|0": {
+  "forr_knownf:20": {
+   "nmse": 0.03201701665608631,
+   "val": 0.018536506430361647,
+   "F": 300,
+   "family": "forr_knownf",
+   "size": 20,
+   "readout": "esn:300"
+  },
+  "forr_knownf:200": {
+   "nmse": 0.002989948040593325,
+   "val": 0.0025549308956790205,
+   "F": 20,
+   "family": "forr_knownf",
+   "size": 200,
+   "readout": "polynarx:(20, 2)"
+  },
+  "forr_knownf:2000": {
+   "nmse": 0.002545841136947658,
+   "val": 0.002544023695613496,
+   "F": 20,
+   "family": "forr_knownf",
+   "size": 2000,
+   "readout": "polynarx:(20, 2)"
+  },
+  "forr_knownf:20000": {
+   "nmse": 0.0018317500938173196,
+   "val": 0.0022498157020231038,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -331,58 +375,66 @@
  },
  "forr_gold_n12|1": {
   "forr_knownf:20": {
-   "nmse": 0.03878612120715181,
+   "nmse": 0.038807064641198964,
+   "val": 0.015408771747079844,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.002173860205403934,
-   "F": 20,
+   "nmse": 0.004124004508851657,
+   "val": 0.002332851189997421,
+   "F": 100,
    "family": "forr_knownf",
    "size": 200,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.002149322648659666,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 2000,
-   "readout": "polynarx:(20, 2)"
-  },
-  "forr_knownf:20000": {
-   "nmse": 0.0021734294307295325,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 20000,
-   "readout": "polynarx:(20, 2)"
-  }
- },
- "forr_gold_n12|2": {
-  "forr_knownf:20": {
-   "nmse": 0.03555403955788351,
-   "F": 300,
-   "family": "forr_knownf",
-   "size": 20,
-   "readout": "esn:300"
-  },
-  "forr_knownf:200": {
-   "nmse": 0.002023286542697183,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 200,
-   "readout": "polynarx:(20, 2)"
-  },
-  "forr_knownf:2000": {
-   "nmse": 0.0012253217848666351,
+   "nmse": 0.006014186423576299,
+   "val": 0.0016150271453000667,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0011229187626274,
+   "nmse": 0.013085762310828553,
+   "val": 0.0015255757579626958,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 20000,
+   "readout": "kerr_delay:100"
+  }
+ },
+ "forr_gold_n12|2": {
+  "forr_knownf:20": {
+   "nmse": 0.036497190245315426,
+   "val": 0.03484918911190482,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 20,
+   "readout": "esn:100"
+  },
+  "forr_knownf:200": {
+   "nmse": 0.0021968348735117863,
+   "val": 0.001326278526588926,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 200,
+   "readout": "kerr_delay:100"
+  },
+  "forr_knownf:2000": {
+   "nmse": 0.001290701207040794,
+   "val": 0.001251619645035882,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 2000,
+   "readout": "kerr_delay:100"
+  },
+  "forr_knownf:20000": {
+   "nmse": 0.0012084651487583094,
+   "val": 0.0011210082187986118,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -391,58 +443,66 @@
  },
  "forr_gold_n12|3": {
   "forr_knownf:20": {
-   "nmse": 0.028839608024369495,
+   "nmse": 0.028956600826333567,
+   "val": 0.01797891062516112,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0025518235106603347,
+   "nmse": 0.0025529388352034674,
+   "val": 0.002195789659959304,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.001944888531398086,
-   "F": 100,
+   "nmse": 0.0020646002764571347,
+   "val": 0.0015982422137380834,
+   "F": 20,
    "family": "forr_knownf",
    "size": 2000,
-   "readout": "kerr_delay:100"
+   "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0017980786503193132,
-   "F": 100,
+   "nmse": 0.002059566274083152,
+   "val": 0.0018543345717861972,
+   "F": 20,
    "family": "forr_knownf",
    "size": 20000,
-   "readout": "kerr_delay:100"
+   "readout": "polynarx:(20, 2)"
   }
  },
  "forr_gold_n12|4": {
   "forr_knownf:20": {
-   "nmse": 0.051443305878128974,
+   "nmse": 0.05146022911941708,
+   "val": 0.015611789061871178,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0013785881766449687,
+   "nmse": 0.0013768690314412168,
+   "val": 0.0007079406462515833,
    "F": 300,
    "family": "forr_knownf",
    "size": 200,
    "readout": "esn:300"
   },
   "forr_knownf:2000": {
-   "nmse": 0.001010381396258733,
+   "nmse": 0.0010037403462294606,
+   "val": 0.0004029913209514804,
    "F": 300,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "esn:300"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0007131078110400566,
+   "nmse": 0.0007102008533909926,
+   "val": 0.0002800436738507396,
    "F": 300,
    "family": "forr_knownf",
    "size": 20000,
@@ -451,28 +511,32 @@
  },
  "forr_gold_n12|5": {
   "forr_knownf:20": {
-   "nmse": 0.023538573962922114,
+   "nmse": 0.023740137708468362,
+   "val": 0.02909425796582435,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0018118511202384637,
+   "nmse": 0.001811289299902968,
+   "val": 0.0018862126317336046,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0016019487596980614,
+   "nmse": 0.0016049483266225312,
+   "val": 0.0017136041254722921,
    "F": 20,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0016468597546776766,
+   "nmse": 0.0016443248298148919,
+   "val": 0.0019277005683541017,
    "F": 20,
    "family": "forr_knownf",
    "size": 20000,
@@ -481,28 +545,32 @@
  },
  "forr_gold_n12|6": {
   "forr_knownf:20": {
-   "nmse": 0.035606130670183984,
+   "nmse": 0.03567524508419643,
+   "val": 0.030635027633063295,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0011140160048479922,
+   "nmse": 0.001066649528162511,
+   "val": 0.001668317292126462,
    "F": 100,
    "family": "forr_knownf",
    "size": 200,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0007997186088441816,
+   "nmse": 0.0007130506713979465,
+   "val": 0.001221023037804374,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0007437879101669433,
+   "nmse": 0.0004433562172255421,
+   "val": 0.0008439431271823928,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -511,28 +579,32 @@
  },
  "forr_gold_n12|7": {
   "forr_knownf:20": {
-   "nmse": 0.05560661655006736,
+   "nmse": 0.05559892141964421,
+   "val": 0.021656702823688017,
    "F": 100,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:100"
   },
   "forr_knownf:200": {
-   "nmse": 0.0028028376053261875,
+   "nmse": 0.0028009991377199507,
+   "val": 0.002217728170170912,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.002276177888955139,
+   "nmse": 0.0022776021715773666,
+   "val": 0.0017789220831145548,
    "F": 20,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.002252611957660623,
+   "nmse": 0.0020987484328768573,
+   "val": 0.0017738660273015968,
    "F": 20,
    "family": "forr_knownf",
    "size": 20000,
@@ -541,28 +613,32 @@
  },
  "forr_gold_n12|8": {
   "forr_knownf:20": {
-   "nmse": 0.039703951982515195,
-   "F": 100,
+   "nmse": 0.04403182618715281,
+   "val": 0.052398471163463904,
+   "F": 300,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:100"
+   "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0016186645523186716,
+   "nmse": 0.0016207243561043687,
+   "val": 0.0022565595040015215,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0013504933026747892,
+   "nmse": 0.0013551422119749083,
+   "val": 0.001898769165694061,
    "F": 20,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0010678955844163145,
+   "nmse": 0.0010670764391977202,
+   "val": 0.0013537151786732306,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -571,58 +647,66 @@
  },
  "forr_gold_n12|9": {
   "forr_knownf:20": {
-   "nmse": 0.04700783402158456,
+   "nmse": 0.04686540273027468,
+   "val": 0.0166872431558601,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.002294805398955087,
-   "F": 20,
+   "nmse": 0.003274160412823902,
+   "val": 0.0019382554152621338,
+   "F": 100,
    "family": "forr_knownf",
    "size": 200,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0020922554034218587,
-   "F": 20,
+   "nmse": 0.0025311411093753918,
+   "val": 0.001293794668057942,
+   "F": 100,
    "family": "forr_knownf",
    "size": 2000,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0018927831142334327,
-   "F": 20,
+   "nmse": 0.002681510119657836,
+   "val": 0.0012329908770847403,
+   "F": 100,
    "family": "forr_knownf",
    "size": 20000,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   }
  },
  "forr_gold_n14|0": {
   "forr_knownf:20": {
-   "nmse": 0.07482080581595407,
+   "nmse": 0.07481925890246904,
+   "val": 0.053912691665573165,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0027933282647529686,
+   "nmse": 0.0028113041273280202,
+   "val": 0.002300920760530322,
    "F": 100,
    "family": "forr_knownf",
    "size": 200,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0021491525995052277,
+   "nmse": 0.002156283162001263,
+   "val": 0.002479894367228058,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0019501813020387296,
+   "nmse": 0.001952993384997239,
+   "val": 0.002170096773848849,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -631,58 +715,66 @@
  },
  "forr_gold_n14|1": {
   "forr_knownf:20": {
-   "nmse": 0.07165872490431019,
+   "nmse": 0.07161410397343426,
+   "val": 0.05560645173629101,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.002205112477235663,
-   "F": 20,
+   "nmse": 0.004059131290596441,
+   "val": 0.0026761672155613324,
+   "F": 100,
    "family": "forr_knownf",
    "size": 200,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0024586647128207054,
-   "F": 20,
+   "nmse": 0.006213892021805496,
+   "val": 0.0016924092795490037,
+   "F": 100,
    "family": "forr_knownf",
    "size": 2000,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.002216211880577772,
-   "F": 20,
+   "nmse": 0.006930653400944053,
+   "val": 0.0018186486760359566,
+   "F": 100,
    "family": "forr_knownf",
    "size": 20000,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   }
  },
  "forr_gold_n14|2": {
   "forr_knownf:20": {
-   "nmse": 0.06618392891256782,
+   "nmse": 0.06618633305742276,
+   "val": 0.03824651500900012,
    "F": 100,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:100"
   },
   "forr_knownf:200": {
-   "nmse": 0.0018946647381116834,
+   "nmse": 0.0019189505199117447,
+   "val": 0.001587027810400049,
    "F": 100,
    "family": "forr_knownf",
    "size": 200,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0012950873443082769,
+   "nmse": 0.0013960850047380002,
+   "val": 0.001149060240730355,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0011780358806624317,
+   "nmse": 0.0012602958527685117,
+   "val": 0.0012248820069620306,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -691,58 +783,66 @@
  },
  "forr_gold_n14|3": {
   "forr_knownf:20": {
-   "nmse": 0.07958796382293586,
+   "nmse": 0.0788046291276532,
+   "val": 0.05979141823816728,
    "F": 100,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:100"
   },
   "forr_knownf:200": {
-   "nmse": 0.00253591720632297,
+   "nmse": 0.0025409054302675707,
+   "val": 0.0036304855589855984,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0019770958404498606,
+   "nmse": 0.001973417036601386,
+   "val": 0.001538327008251806,
    "F": 20,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0017767721669636179,
-   "F": 100,
+   "nmse": 0.0020799193304276054,
+   "val": 0.0015600361508376645,
+   "F": 20,
    "family": "forr_knownf",
    "size": 20000,
-   "readout": "kerr_delay:100"
+   "readout": "polynarx:(20, 2)"
   }
  },
  "forr_gold_n14|4": {
   "forr_knownf:20": {
-   "nmse": 0.08390509577356901,
+   "nmse": 0.08384417064083782,
+   "val": 0.06209840929035273,
    "F": 100,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:100"
   },
   "forr_knownf:200": {
-   "nmse": 0.0014466096806234176,
+   "nmse": 0.0014419227434229118,
+   "val": 0.0006618585118131669,
    "F": 300,
    "family": "forr_knownf",
    "size": 200,
    "readout": "esn:300"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0009078197676016842,
+   "nmse": 0.0009018959713056911,
+   "val": 0.0004467895514806946,
    "F": 300,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "esn:300"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0007612181272279647,
+   "nmse": 0.0007579487383963957,
+   "val": 0.0002962079806299824,
    "F": 300,
    "family": "forr_knownf",
    "size": 20000,
@@ -751,28 +851,32 @@
  },
  "forr_gold_n14|5": {
   "forr_knownf:20": {
-   "nmse": 0.04951807925266294,
-   "F": 300,
+   "nmse": 0.0497838576220741,
+   "val": 0.0826293245510379,
+   "F": 100,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:300"
+   "readout": "esn:100"
   },
   "forr_knownf:200": {
-   "nmse": 0.0018912379348669075,
+   "nmse": 0.001891701452702695,
+   "val": 0.0020199432814794606,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0016257857579651672,
+   "nmse": 0.0016268075059423133,
+   "val": 0.0018079628709474626,
    "F": 20,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.001619066334880427,
+   "nmse": 0.0016195015526121025,
+   "val": 0.0019791680595332628,
    "F": 20,
    "family": "forr_knownf",
    "size": 20000,
@@ -781,28 +885,32 @@
  },
  "forr_gold_n14|6": {
   "forr_knownf:20": {
-   "nmse": 0.07112349000427602,
-   "F": 100,
+   "nmse": 0.0750498531482141,
+   "val": 0.0827142628899636,
+   "F": 300,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:100"
+   "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0012370814661154374,
+   "nmse": 0.001255573458739099,
+   "val": 0.002434113440953557,
    "F": 300,
    "family": "forr_knownf",
    "size": 200,
    "readout": "esn:300"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0006160679479458915,
+   "nmse": 0.0004873033767458297,
+   "val": 0.0008855402136091576,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0007441271712994132,
+   "nmse": 0.00041952801623900527,
+   "val": 0.000921662926432353,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -811,28 +919,32 @@
  },
  "forr_gold_n14|7": {
   "forr_knownf:20": {
-   "nmse": 0.10368997656168417,
-   "F": 100,
+   "nmse": 0.1050067792709628,
+   "val": 0.03302411018502722,
+   "F": 300,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:100"
+   "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.002897989191694157,
+   "nmse": 0.002891823633850561,
+   "val": 0.0019111052100474737,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0021225945520699048,
+   "nmse": 0.0021015571669599003,
+   "val": 0.001753805167102684,
    "F": 20,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0021062423319799187,
+   "nmse": 0.002023280142807863,
+   "val": 0.0019205795155878714,
    "F": 20,
    "family": "forr_knownf",
    "size": 20000,
@@ -841,28 +953,32 @@
  },
  "forr_gold_n14|8": {
   "forr_knownf:20": {
-   "nmse": 0.05692552023397851,
-   "F": 100,
+   "nmse": 0.06318536284189409,
+   "val": 0.04017400757584753,
+   "F": 300,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:100"
+   "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0015239189329729179,
+   "nmse": 0.0015211361574347807,
+   "val": 0.0022764509299069064,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0013277817525248362,
+   "nmse": 0.0013196988678411392,
+   "val": 0.0020457699210152526,
    "F": 20,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0011233661792095372,
+   "nmse": 0.0011130832903415825,
+   "val": 0.001437958000541438,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -871,58 +987,66 @@
  },
  "forr_gold_n14|9": {
   "forr_knownf:20": {
-   "nmse": 0.08649143933305699,
+   "nmse": 0.08640584640981719,
+   "val": 0.06267226259105875,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0019971863945224136,
-   "F": 20,
+   "nmse": 0.0032149166960589574,
+   "val": 0.00157267726320105,
+   "F": 100,
    "family": "forr_knownf",
    "size": 200,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0019251144324849698,
-   "F": 20,
+   "nmse": 0.0036350935440109433,
+   "val": 0.0010717845126414951,
+   "F": 100,
    "family": "forr_knownf",
    "size": 2000,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0020654184761266653,
-   "F": 20,
+   "nmse": 0.0021791953443234444,
+   "val": 0.0011282253930513968,
+   "F": 100,
    "family": "forr_knownf",
    "size": 20000,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   }
  },
  "forr_gold_n16|0": {
   "forr_knownf:20": {
-   "nmse": 0.14739650352898304,
+   "nmse": 0.14750597551088848,
+   "val": 0.14150710596248414,
    "F": 100,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:100"
   },
   "forr_knownf:200": {
-   "nmse": 0.00254275114376611,
+   "nmse": 0.002542481241809059,
+   "val": 0.0030189422621688562,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0024052599178138144,
-   "F": 20,
+   "nmse": 0.002679197781702162,
+   "val": 0.0024440908246792076,
+   "F": 100,
    "family": "forr_knownf",
    "size": 2000,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0018803954134470535,
+   "nmse": 0.0018847544421088892,
+   "val": 0.002325811060041177,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -931,58 +1055,66 @@
  },
  "forr_gold_n16|1": {
   "forr_knownf:20": {
-   "nmse": 0.12804785999410542,
+   "nmse": 0.12791550653587255,
+   "val": 0.11989717757208378,
    "F": 100,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:100"
   },
   "forr_knownf:200": {
-   "nmse": 0.0021751289205369138,
-   "F": 20,
+   "nmse": 0.003246911412124414,
+   "val": 0.0024641588462648765,
+   "F": 100,
    "family": "forr_knownf",
    "size": 200,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0020611414473203915,
-   "F": 20,
+   "nmse": 0.0046647385307532025,
+   "val": 0.0014845973605000777,
+   "F": 100,
    "family": "forr_knownf",
    "size": 2000,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.002184594668250396,
-   "F": 20,
+   "nmse": 0.012853764004337881,
+   "val": 0.001520173627041336,
+   "F": 100,
    "family": "forr_knownf",
    "size": 20000,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   }
  },
  "forr_gold_n16|2": {
   "forr_knownf:20": {
-   "nmse": 0.16695843609597652,
-   "F": 30,
+   "nmse": 0.17720707282091144,
+   "val": 0.09584716724893326,
+   "F": 100,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:30"
+   "readout": "esn:100"
   },
   "forr_knownf:200": {
-   "nmse": 0.0022519787280636232,
+   "nmse": 0.002295566899096204,
+   "val": 0.0017672846257308819,
    "F": 100,
    "family": "forr_knownf",
    "size": 200,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.001100869320147744,
+   "nmse": 0.0011681618583118296,
+   "val": 0.0011613614306589916,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0011544505227871298,
+   "nmse": 0.0012514591195558623,
+   "val": 0.001116694463057933,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -991,58 +1123,66 @@
  },
  "forr_gold_n16|3": {
   "forr_knownf:20": {
-   "nmse": 0.18376327222826835,
-   "F": 300,
+   "nmse": 0.18582284652477318,
+   "val": 0.2041703275048017,
+   "F": 100,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:300"
+   "readout": "esn:100"
   },
   "forr_knownf:200": {
-   "nmse": 0.0025076974850997513,
+   "nmse": 0.002512718114788364,
+   "val": 0.0018543191007658248,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0020131270406057744,
-   "F": 100,
+   "nmse": 0.0020680171386332816,
+   "val": 0.0014660410690868644,
+   "F": 20,
    "family": "forr_knownf",
    "size": 2000,
-   "readout": "kerr_delay:100"
+   "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0017737893457310768,
-   "F": 100,
+   "nmse": 0.0019697386472355247,
+   "val": 0.0017292068855004475,
+   "F": 20,
    "family": "forr_knownf",
    "size": 20000,
-   "readout": "kerr_delay:100"
+   "readout": "polynarx:(20, 2)"
   }
  },
  "forr_gold_n16|4": {
   "forr_knownf:20": {
-   "nmse": 0.17707737245760313,
-   "F": 30,
+   "nmse": 0.24070916887211768,
+   "val": 0.13166511275135417,
+   "F": 100,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:30"
+   "readout": "esn:100"
   },
   "forr_knownf:200": {
-   "nmse": 0.0017512162232350796,
+   "nmse": 0.001749205948311099,
+   "val": 0.0006678150481062793,
    "F": 300,
    "family": "forr_knownf",
    "size": 200,
    "readout": "esn:300"
   },
   "forr_knownf:2000": {
-   "nmse": 0.001012639379300004,
+   "nmse": 0.0010075067852585709,
+   "val": 0.00045905933983560865,
    "F": 300,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "esn:300"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0007425667664033588,
+   "nmse": 0.0007403177957086875,
+   "val": 0.00031009111088823704,
    "F": 300,
    "family": "forr_knownf",
    "size": 20000,
@@ -1051,28 +1191,32 @@
  },
  "forr_gold_n16|5": {
   "forr_knownf:20": {
-   "nmse": 0.1218652522054255,
-   "F": 100,
+   "nmse": 0.13606798063556966,
+   "val": 0.16534072853787815,
+   "F": 300,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:100"
+   "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0017779518876058983,
+   "nmse": 0.001777583832997503,
+   "val": 0.0030339569028640864,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.001592043927339105,
+   "nmse": 0.0015946692423748313,
+   "val": 0.0018997721004149163,
    "F": 20,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0015961068930366868,
+   "nmse": 0.0015987031095560254,
+   "val": 0.0017764861177426768,
    "F": 20,
    "family": "forr_knownf",
    "size": 20000,
@@ -1081,28 +1225,32 @@
  },
  "forr_gold_n16|6": {
   "forr_knownf:20": {
-   "nmse": 0.09541043407926099,
+   "nmse": 0.09541635057186278,
+   "val": 0.12516553374792422,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0012614732778697243,
+   "nmse": 0.0011711885892744898,
+   "val": 0.002010538485820825,
    "F": 100,
    "family": "forr_knownf",
    "size": 200,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0008603973505397806,
+   "nmse": 0.0005621266986573903,
+   "val": 0.0009598669995799537,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0007619667309255837,
+   "nmse": 0.0004615471845241137,
+   "val": 0.0008770370818174459,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -1111,28 +1259,32 @@
  },
  "forr_gold_n16|7": {
   "forr_knownf:20": {
-   "nmse": 0.1931136300447289,
+   "nmse": 0.1929221627158896,
+   "val": 0.17834488470691492,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0028145006274995312,
+   "nmse": 0.0028125361513762505,
+   "val": 0.002410361201745702,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0021382312287090773,
+   "nmse": 0.0021189798049925323,
+   "val": 0.001844208205088224,
    "F": 20,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0021606057898801803,
+   "nmse": 0.0020767351298912867,
+   "val": 0.001809442195915445,
    "F": 20,
    "family": "forr_knownf",
    "size": 20000,
@@ -1141,28 +1293,32 @@
  },
  "forr_gold_n16|8": {
   "forr_knownf:20": {
-   "nmse": 0.13307052613018386,
+   "nmse": 0.13298830666266623,
+   "val": 0.15982052413536355,
    "F": 100,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:100"
   },
   "forr_knownf:200": {
-   "nmse": 0.0016298360740387315,
+   "nmse": 0.001628261880578793,
+   "val": 0.0022980257967724314,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0013230983403406582,
+   "nmse": 0.0013247650656643313,
+   "val": 0.0020133912476355906,
    "F": 20,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0011193770168894572,
+   "nmse": 0.0011139490990198972,
+   "val": 0.001360265120819001,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -1171,58 +1327,66 @@
  },
  "forr_gold_n16|9": {
   "forr_knownf:20": {
-   "nmse": 0.16168187654263366,
+   "nmse": 0.16153332628183967,
+   "val": 0.10269930660871003,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.002164387971347719,
+   "nmse": 0.0021697093928850536,
+   "val": 0.002066534844021332,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0019870752104763434,
-   "F": 20,
+   "nmse": 0.002473857014335963,
+   "val": 0.0011767963855118249,
+   "F": 100,
    "family": "forr_knownf",
    "size": 2000,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0018372070037420568,
-   "F": 20,
+   "nmse": 0.002358768235681151,
+   "val": 0.001255874612426484,
+   "F": 100,
    "family": "forr_knownf",
    "size": 20000,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   }
  },
  "forr_kloos_n10|0": {
   "forr_knownf:20": {
-   "nmse": 0.014067917016639573,
+   "nmse": 0.014072454581139931,
+   "val": 0.009360971726087467,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.002363537252782681,
-   "F": 20,
+   "nmse": 0.0028610512679078906,
+   "val": 0.002045392234747909,
+   "F": 100,
    "family": "forr_knownf",
    "size": 200,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.001969616311844009,
-   "F": 20,
+   "nmse": 0.002244935060307799,
+   "val": 0.001828226945215333,
+   "F": 100,
    "family": "forr_knownf",
    "size": 2000,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0013001525634523151,
+   "nmse": 0.001315279230793607,
+   "val": 0.0013330406327290683,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -1231,58 +1395,66 @@
  },
  "forr_kloos_n10|1": {
   "forr_knownf:20": {
-   "nmse": 0.017334301557151547,
+   "nmse": 0.0173798461518526,
+   "val": 0.02487971691583869,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.002243786581638747,
+   "nmse": 0.0022453698116616104,
+   "val": 0.002260623225778835,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0019594329970479126,
-   "F": 20,
+   "nmse": 0.004377078537867779,
+   "val": 0.0010591081579972676,
+   "F": 100,
    "family": "forr_knownf",
    "size": 2000,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.001606171714205579,
-   "F": 20,
+   "nmse": 0.0029348575328279887,
+   "val": 0.0011861328931437843,
+   "F": 100,
    "family": "forr_knownf",
    "size": 20000,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   }
  },
  "forr_kloos_n10|2": {
   "forr_knownf:20": {
-   "nmse": 0.024062775574607398,
+   "nmse": 0.024097243990472094,
+   "val": 0.014832364181122708,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0021965533601495213,
+   "nmse": 0.002231564504659969,
+   "val": 0.0018500318228980583,
    "F": 100,
    "family": "forr_knownf",
    "size": 200,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0009571140667324939,
+   "nmse": 0.0011413561670675432,
+   "val": 0.0009987542468206116,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0008087911150418168,
+   "nmse": 0.0006946391657157549,
+   "val": 0.0007933135604479815,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -1291,28 +1463,32 @@
  },
  "forr_kloos_n10|3": {
   "forr_knownf:20": {
-   "nmse": 0.01669806559231268,
-   "F": 100,
+   "nmse": 0.017844912334727146,
+   "val": 0.01361582408038575,
+   "F": 300,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:100"
+   "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.002214456980309877,
+   "nmse": 0.00235789764763716,
+   "val": 0.002655204069594803,
    "F": 100,
    "family": "forr_knownf",
    "size": 200,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0013030640624888733,
+   "nmse": 0.0013796748341610868,
+   "val": 0.0020767706707406682,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0008854726986057084,
+   "nmse": 0.0009870714471462907,
+   "val": 0.0016851024997889732,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -1321,28 +1497,32 @@
  },
  "forr_kloos_n10|4": {
   "forr_knownf:20": {
-   "nmse": 0.017742086078031166,
+   "nmse": 0.017727726754144357,
+   "val": 0.017590164694308404,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.001843950422588252,
-   "F": 100,
+   "nmse": 0.0018464275182625298,
+   "val": 0.0007833128712894507,
+   "F": 300,
    "family": "forr_knownf",
    "size": 200,
-   "readout": "kerr_delay:100"
+   "readout": "esn:300"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0009847233820568,
-   "F": 100,
+   "nmse": 0.0010111708087354654,
+   "val": 0.0004705616017675516,
+   "F": 300,
    "family": "forr_knownf",
    "size": 2000,
-   "readout": "kerr_delay:100"
+   "readout": "esn:300"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0006598231395287292,
+   "nmse": 0.0006579193738024733,
+   "val": 0.00029053776642604877,
    "F": 300,
    "family": "forr_knownf",
    "size": 20000,
@@ -1351,28 +1531,32 @@
  },
  "forr_kloos_n10|5": {
   "forr_knownf:20": {
-   "nmse": 0.013838775953916735,
+   "nmse": 0.014185004569238066,
+   "val": 0.039854833388605994,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.001579277803617445,
+   "nmse": 0.001578273070873797,
+   "val": 0.0023575089749467964,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0012727324406142321,
+   "nmse": 0.0012729509276015643,
+   "val": 0.0018863852955064637,
    "F": 20,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.001110180152588661,
+   "nmse": 0.0011130371435796923,
+   "val": 0.001592889766953152,
    "F": 20,
    "family": "forr_knownf",
    "size": 20000,
@@ -1381,28 +1565,32 @@
  },
  "forr_kloos_n10|6": {
   "forr_knownf:20": {
-   "nmse": 0.016013504528291075,
+   "nmse": 0.01610569263991589,
+   "val": 0.010308821838406104,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.00130014505976755,
+   "nmse": 0.001284126229009414,
+   "val": 0.0018349562234568299,
    "F": 100,
    "family": "forr_knownf",
    "size": 200,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0006722244883856614,
+   "nmse": 0.0006136928969524329,
+   "val": 0.0010189347422461465,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0005066301329871718,
+   "nmse": 0.0004444523578099333,
+   "val": 0.0006234511174876051,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -1411,28 +1599,32 @@
  },
  "forr_kloos_n10|7": {
   "forr_knownf:20": {
-   "nmse": 0.0293841073207811,
+   "nmse": 0.029699620635183388,
+   "val": 0.013935340194456228,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0025582570553235816,
+   "nmse": 0.0025595339997362618,
+   "val": 0.0019418879414925434,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0018806416699603402,
+   "nmse": 0.0018789646645773483,
+   "val": 0.0014868726741614333,
    "F": 20,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0017115548100719378,
+   "nmse": 0.001583982020091746,
+   "val": 0.0013376056791161274,
    "F": 20,
    "family": "forr_knownf",
    "size": 20000,
@@ -1441,28 +1633,32 @@
  },
  "forr_kloos_n10|8": {
   "forr_knownf:20": {
-   "nmse": 0.01279817761088266,
-   "F": 300,
+   "nmse": 0.013503660773498245,
+   "val": 0.020107212557955167,
+   "F": 100,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:300"
+   "readout": "esn:100"
   },
   "forr_knownf:200": {
-   "nmse": 0.0015488993227395747,
+   "nmse": 0.001547121948304566,
+   "val": 0.0025671894394698356,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0011958473566245546,
+   "nmse": 0.001179922758248982,
+   "val": 0.0019262242959845997,
    "F": 20,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0010211513561425745,
+   "nmse": 0.0010270480645850847,
+   "val": 0.0012515196865043466,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -1471,58 +1667,66 @@
  },
  "forr_kloos_n10|9": {
   "forr_knownf:20": {
-   "nmse": 0.021663126770070356,
+   "nmse": 0.020839235704024014,
+   "val": 0.01208085507474937,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0021686700131360623,
-   "F": 20,
+   "nmse": 0.002804586343748952,
+   "val": 0.001549286925466566,
+   "F": 100,
    "family": "forr_knownf",
    "size": 200,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0015052493938786493,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 2000,
-   "readout": "polynarx:(20, 2)"
-  },
-  "forr_knownf:20000": {
-   "nmse": 0.0013472364692179394,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 20000,
-   "readout": "polynarx:(20, 2)"
-  }
- },
- "forr_kloos_n12|0": {
-  "forr_knownf:20": {
-   "nmse": 0.028945448375471815,
-   "F": 300,
-   "family": "forr_knownf",
-   "size": 20,
-   "readout": "esn:300"
-  },
-  "forr_knownf:200": {
-   "nmse": 0.0020389449991400545,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 200,
-   "readout": "polynarx:(20, 2)"
-  },
-  "forr_knownf:2000": {
-   "nmse": 0.001385249375595043,
+   "nmse": 0.0018561469428921712,
+   "val": 0.0009457323148689268,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0014098068886011326,
+   "nmse": 0.0016613359255899431,
+   "val": 0.0006923360716387124,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 20000,
+   "readout": "kerr_delay:100"
+  }
+ },
+ "forr_kloos_n12|0": {
+  "forr_knownf:20": {
+   "nmse": 0.031869322533743624,
+   "val": 0.02197674681868517,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 20,
+   "readout": "esn:100"
+  },
+  "forr_knownf:200": {
+   "nmse": 0.00283962073048667,
+   "val": 0.001902839555226293,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 200,
+   "readout": "kerr_delay:100"
+  },
+  "forr_knownf:2000": {
+   "nmse": 0.001392234279981612,
+   "val": 0.0014542966517925337,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 2000,
+   "readout": "kerr_delay:100"
+  },
+  "forr_knownf:20000": {
+   "nmse": 0.0014256024795776818,
+   "val": 0.0015342392940558985,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -1531,58 +1735,66 @@
  },
  "forr_kloos_n12|1": {
   "forr_knownf:20": {
-   "nmse": 0.031261840395935166,
+   "nmse": 0.03117268722588365,
+   "val": 0.013371135050021417,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0016367600190660152,
+   "nmse": 0.0016389591975411704,
+   "val": 0.0018208709007463573,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0013995946766706582,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 2000,
-   "readout": "polynarx:(20, 2)"
-  },
-  "forr_knownf:20000": {
-   "nmse": 0.0014581706520682466,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 20000,
-   "readout": "polynarx:(20, 2)"
-  }
- },
- "forr_kloos_n12|2": {
-  "forr_knownf:20": {
-   "nmse": 0.042782585843907324,
-   "F": 300,
-   "family": "forr_knownf",
-   "size": 20,
-   "readout": "esn:300"
-  },
-  "forr_knownf:200": {
-   "nmse": 0.0015722578494648323,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 200,
-   "readout": "polynarx:(20, 2)"
-  },
-  "forr_knownf:2000": {
-   "nmse": 0.0009200987388941984,
+   "nmse": 0.0035389679824906982,
+   "val": 0.0012230460449771424,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0008369778942300289,
+   "nmse": 0.005267772732074661,
+   "val": 0.0009136565354756677,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 20000,
+   "readout": "kerr_delay:100"
+  }
+ },
+ "forr_kloos_n12|2": {
+  "forr_knownf:20": {
+   "nmse": 0.0437813783609027,
+   "val": 0.042839351449558555,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 20,
+   "readout": "esn:100"
+  },
+  "forr_knownf:200": {
+   "nmse": 0.001572716131795879,
+   "val": 0.0015908182059656785,
+   "F": 20,
+   "family": "forr_knownf",
+   "size": 200,
+   "readout": "polynarx:(20, 2)"
+  },
+  "forr_knownf:2000": {
+   "nmse": 0.0009645160131638309,
+   "val": 0.0011206051443625657,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 2000,
+   "readout": "kerr_delay:100"
+  },
+  "forr_knownf:20000": {
+   "nmse": 0.0008832844529595506,
+   "val": 0.0008094262701203518,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -1591,28 +1803,32 @@
  },
  "forr_kloos_n12|3": {
   "forr_knownf:20": {
-   "nmse": 0.028297325395591894,
+   "nmse": 0.028410987221272905,
+   "val": 0.030114707410169098,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0017647437522616243,
-   "F": 20,
+   "nmse": 0.0020613390487296706,
+   "val": 0.0023834731151878966,
+   "F": 100,
    "family": "forr_knownf",
    "size": 200,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0011585768389486587,
+   "nmse": 0.0012597929858073921,
+   "val": 0.0018799688734868743,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0009042015412339109,
+   "nmse": 0.0009707963390912514,
+   "val": 0.0016473171765559816,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -1621,58 +1837,66 @@
  },
  "forr_kloos_n12|4": {
   "forr_knownf:20": {
-   "nmse": 0.02665782968079472,
+   "nmse": 0.026641607338081092,
+   "val": 0.02298477404123622,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0013607411079922065,
+   "nmse": 0.0013564438007602096,
+   "val": 0.0007999279888586094,
    "F": 300,
    "family": "forr_knownf",
    "size": 200,
    "readout": "esn:300"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0008042155002979464,
-   "F": 100,
+   "nmse": 0.0009695302544612128,
+   "val": 0.00039921758180169655,
+   "F": 300,
    "family": "forr_knownf",
    "size": 2000,
-   "readout": "kerr_delay:100"
+   "readout": "esn:300"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0006772821744726189,
-   "F": 100,
+   "nmse": 0.0008386297505767526,
+   "val": 0.00030624598445233727,
+   "F": 300,
    "family": "forr_knownf",
    "size": 20000,
-   "readout": "kerr_delay:100"
+   "readout": "esn:300"
   }
  },
  "forr_kloos_n12|5": {
   "forr_knownf:20": {
-   "nmse": 0.028851919020418008,
+   "nmse": 0.028924091421267267,
+   "val": 0.03367038515856894,
    "F": 100,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:100"
   },
   "forr_knownf:200": {
-   "nmse": 0.0014746963556616056,
+   "nmse": 0.001475019394816924,
+   "val": 0.002614111332336902,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.001229020095538618,
+   "nmse": 0.0012299521815369615,
+   "val": 0.0016425367645165254,
    "F": 20,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.001172362373027912,
+   "nmse": 0.001178185367066911,
+   "val": 0.0014586101309532536,
    "F": 20,
    "family": "forr_knownf",
    "size": 20000,
@@ -1681,28 +1905,32 @@
  },
  "forr_kloos_n12|6": {
   "forr_knownf:20": {
-   "nmse": 0.022065634215007703,
-   "F": 100,
+   "nmse": 0.02263570363725005,
+   "val": 0.061378019879252156,
+   "F": 300,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:100"
+   "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0009885398477691594,
-   "F": 100,
+   "nmse": 0.0012175137411962334,
+   "val": 0.002101948878554772,
+   "F": 20,
    "family": "forr_knownf",
    "size": 200,
-   "readout": "kerr_delay:100"
+   "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0006670328428415032,
+   "nmse": 0.0006030542990643966,
+   "val": 0.0008857452374628469,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.000466800731266313,
+   "nmse": 0.0002985466311517321,
+   "val": 0.0006242027843386416,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -1711,28 +1939,32 @@
  },
  "forr_kloos_n12|7": {
   "forr_knownf:20": {
-   "nmse": 0.051178958153963415,
-   "F": 100,
+   "nmse": 0.05497340316282854,
+   "val": 0.03188460861909061,
+   "F": 300,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:100"
+   "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.002512288087757136,
+   "nmse": 0.0024922194741308057,
+   "val": 0.0015854050292958492,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0017916788241725743,
+   "nmse": 0.0018004931080039578,
+   "val": 0.0013316188718775518,
    "F": 20,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0017362347218383553,
+   "nmse": 0.001601519151750467,
+   "val": 0.0013059371476205857,
    "F": 20,
    "family": "forr_knownf",
    "size": 20000,
@@ -1741,28 +1973,32 @@
  },
  "forr_kloos_n12|8": {
   "forr_knownf:20": {
-   "nmse": 0.04069243127045661,
-   "F": 100,
+   "nmse": 0.04117364594104422,
+   "val": 0.027906150102881815,
+   "F": 300,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:100"
+   "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0013133615726878716,
+   "nmse": 0.00131186092511084,
+   "val": 0.0017572488647124025,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0010815764049537655,
+   "nmse": 0.001088581560688793,
+   "val": 0.0014347171180171929,
    "F": 20,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0008983266749288243,
+   "nmse": 0.0009011801782973362,
+   "val": 0.0010951598931052998,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -1771,58 +2007,66 @@
  },
  "forr_kloos_n12|9": {
   "forr_knownf:20": {
-   "nmse": 0.03871014052707148,
+   "nmse": 0.039542190673235916,
+   "val": 0.014737976144243112,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0019431806882898555,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 200,
-   "readout": "polynarx:(20, 2)"
-  },
-  "forr_knownf:2000": {
-   "nmse": 0.001378388228261462,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 2000,
-   "readout": "polynarx:(20, 2)"
-  },
-  "forr_knownf:20000": {
-   "nmse": 0.0014016588459365472,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 20000,
-   "readout": "polynarx:(20, 2)"
-  }
- },
- "forr_kloos_n14|0": {
-  "forr_knownf:20": {
-   "nmse": 0.07476746133079516,
+   "nmse": 0.0025594208871490454,
+   "val": 0.0012883876421813955,
    "F": 100,
    "family": "forr_knownf",
-   "size": 20,
-   "readout": "esn:100"
-  },
-  "forr_knownf:200": {
-   "nmse": 0.0020756207578144403,
-   "F": 20,
-   "family": "forr_knownf",
    "size": 200,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0013030775070869605,
+   "nmse": 0.001385519098866819,
+   "val": 0.0007628751057199022,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0013711822031508645,
+   "nmse": 0.0019470792673842807,
+   "val": 0.0006488131285722939,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 20000,
+   "readout": "kerr_delay:100"
+  }
+ },
+ "forr_kloos_n14|0": {
+  "forr_knownf:20": {
+   "nmse": 0.08186752088667369,
+   "val": 0.06424319077415235,
+   "F": 300,
+   "family": "forr_knownf",
+   "size": 20,
+   "readout": "esn:300"
+  },
+  "forr_knownf:200": {
+   "nmse": 0.00295545142183799,
+   "val": 0.001757993133652661,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 200,
+   "readout": "kerr_delay:100"
+  },
+  "forr_knownf:2000": {
+   "nmse": 0.0013113733671496492,
+   "val": 0.0012540816246882538,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 2000,
+   "readout": "kerr_delay:100"
+  },
+  "forr_knownf:20000": {
+   "nmse": 0.0014297657803881468,
+   "val": 0.0013505744441552501,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -1831,58 +2075,66 @@
  },
  "forr_kloos_n14|1": {
   "forr_knownf:20": {
-   "nmse": 0.053469987319600974,
-   "F": 300,
-   "family": "forr_knownf",
-   "size": 20,
-   "readout": "esn:300"
-  },
-  "forr_knownf:200": {
-   "nmse": 0.0020669895869224104,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 200,
-   "readout": "polynarx:(20, 2)"
-  },
-  "forr_knownf:2000": {
-   "nmse": 0.0015027054635788316,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 2000,
-   "readout": "polynarx:(20, 2)"
-  },
-  "forr_knownf:20000": {
-   "nmse": 0.0015467011005107138,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 20000,
-   "readout": "polynarx:(20, 2)"
-  }
- },
- "forr_kloos_n14|2": {
-  "forr_knownf:20": {
-   "nmse": 0.08495654936189077,
+   "nmse": 0.057835879511368704,
+   "val": 0.04705519528174935,
    "F": 100,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:100"
   },
   "forr_knownf:200": {
-   "nmse": 0.0014762591239595943,
-   "F": 20,
+   "nmse": 0.0036598216083595578,
+   "val": 0.0017100432880249596,
+   "F": 100,
    "family": "forr_knownf",
    "size": 200,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0009013410818961258,
+   "nmse": 0.0029907784696480764,
+   "val": 0.001064738128907253,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0008298064678804836,
+   "nmse": 0.0077625189972362445,
+   "val": 0.0010480369667827953,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 20000,
+   "readout": "kerr_delay:100"
+  }
+ },
+ "forr_kloos_n14|2": {
+  "forr_knownf:20": {
+   "nmse": 0.08814623062064593,
+   "val": 0.06530901636735766,
+   "F": 300,
+   "family": "forr_knownf",
+   "size": 20,
+   "readout": "esn:300"
+  },
+  "forr_knownf:200": {
+   "nmse": 0.001727010742171988,
+   "val": 0.0012148513499712053,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 200,
+   "readout": "kerr_delay:100"
+  },
+  "forr_knownf:2000": {
+   "nmse": 0.0010254995750219173,
+   "val": 0.000982221684048337,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 2000,
+   "readout": "kerr_delay:100"
+  },
+  "forr_knownf:20000": {
+   "nmse": 0.0008838968595192063,
+   "val": 0.0008549737300699334,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -1891,28 +2143,32 @@
  },
  "forr_kloos_n14|3": {
   "forr_knownf:20": {
-   "nmse": 0.049167080611751235,
+   "nmse": 0.04923615828989044,
+   "val": 0.02485330824476922,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0018616277455254585,
-   "F": 20,
+   "nmse": 0.0019259121621136614,
+   "val": 0.002706245084369926,
+   "F": 100,
    "family": "forr_knownf",
    "size": 200,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0012723952551353752,
+   "nmse": 0.0012031191768334605,
+   "val": 0.0018965590916932258,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0009376902406928838,
+   "nmse": 0.0010130891172402253,
+   "val": 0.0017803126037931156,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -1921,28 +2177,32 @@
  },
  "forr_kloos_n14|4": {
   "forr_knownf:20": {
-   "nmse": 0.06197920329004527,
+   "nmse": 0.061922433857993536,
+   "val": 0.03665879597599372,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0012882193558622806,
+   "nmse": 0.0012846123868399473,
+   "val": 0.0008262288226743977,
    "F": 300,
    "family": "forr_knownf",
    "size": 200,
    "readout": "esn:300"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0007411334768409168,
+   "nmse": 0.0007378891010563663,
+   "val": 0.00032242092675223183,
    "F": 300,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "esn:300"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0006321769661165272,
+   "nmse": 0.0006306850168491331,
+   "val": 0.00027198134477345075,
    "F": 300,
    "family": "forr_knownf",
    "size": 20000,
@@ -1951,28 +2211,32 @@
  },
  "forr_kloos_n14|5": {
   "forr_knownf:20": {
-   "nmse": 0.055651113225365124,
+   "nmse": 0.05577826494019481,
+   "val": 0.0955540085450561,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.001287635399534536,
+   "nmse": 0.0012867350976598557,
+   "val": 0.0019593766790536697,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0011769967906943336,
+   "nmse": 0.0011776343876035123,
+   "val": 0.0012160198165929927,
    "F": 20,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0011749694316160262,
+   "nmse": 0.0011780646913140014,
+   "val": 0.0014021272391886409,
    "F": 20,
    "family": "forr_knownf",
    "size": 20000,
@@ -1981,28 +2245,32 @@
  },
  "forr_kloos_n14|6": {
   "forr_knownf:20": {
-   "nmse": 0.04140312046896256,
-   "F": 100,
+   "nmse": 0.0465084520698362,
+   "val": 0.07388276001157676,
+   "F": 300,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:100"
+   "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0009170740918043055,
+   "nmse": 0.0008711880080979779,
+   "val": 0.0021330143298713376,
    "F": 100,
    "family": "forr_knownf",
    "size": 200,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0005418948118707591,
+   "nmse": 0.00038167188116266853,
+   "val": 0.0007681870180445337,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0004560494440478554,
+   "nmse": 0.00028715457859037084,
+   "val": 0.0005707294624426511,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -2011,28 +2279,32 @@
  },
  "forr_kloos_n14|7": {
   "forr_knownf:20": {
-   "nmse": 0.076258739875726,
+   "nmse": 0.07617505647910931,
+   "val": 0.05976175338541843,
    "F": 100,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:100"
   },
   "forr_knownf:200": {
-   "nmse": 0.002382080503777636,
+   "nmse": 0.00238083107168077,
+   "val": 0.00144294774694102,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0017926312981663263,
+   "nmse": 0.0017904111023163182,
+   "val": 0.0012247787929902693,
    "F": 20,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0015756115946504222,
+   "nmse": 0.0015730353300425195,
+   "val": 0.0012406694292312385,
    "F": 20,
    "family": "forr_knownf",
    "size": 20000,
@@ -2041,28 +2313,32 @@
  },
  "forr_kloos_n14|8": {
   "forr_knownf:20": {
-   "nmse": 0.07219555738411254,
+   "nmse": 0.07219939866387791,
+   "val": 0.08219746673071678,
    "F": 100,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:100"
   },
   "forr_knownf:200": {
-   "nmse": 0.0012599557450088733,
+   "nmse": 0.0012656730631982348,
+   "val": 0.0017635314358821017,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0007340958371591542,
+   "nmse": 0.0006957827445823881,
+   "val": 0.001447770677116682,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0007783910302050326,
+   "nmse": 0.0007817683637196052,
+   "val": 0.0010426425047468043,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -2071,58 +2347,66 @@
  },
  "forr_kloos_n14|9": {
   "forr_knownf:20": {
-   "nmse": 0.051100312035847306,
+   "nmse": 0.05118064019372901,
+   "val": 0.05889760935397032,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0017167198671896521,
-   "F": 20,
+   "nmse": 0.004048810125471143,
+   "val": 0.0011002946261203918,
+   "F": 100,
    "family": "forr_knownf",
    "size": 200,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0012239497752900752,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 2000,
-   "readout": "polynarx:(20, 2)"
-  },
-  "forr_knownf:20000": {
-   "nmse": 0.0013861809922427555,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 20000,
-   "readout": "polynarx:(20, 2)"
-  }
- },
- "forr_kloos_n16|0": {
-  "forr_knownf:20": {
-   "nmse": 0.1573373418013719,
-   "F": 300,
-   "family": "forr_knownf",
-   "size": 20,
-   "readout": "esn:300"
-  },
-  "forr_knownf:200": {
-   "nmse": 0.0020923750996464565,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 200,
-   "readout": "polynarx:(20, 2)"
-  },
-  "forr_knownf:2000": {
-   "nmse": 0.0012857760118032784,
+   "nmse": 0.0015229159062441669,
+   "val": 0.000780585278195466,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.001248998555169553,
+   "nmse": 0.0013697417030959396,
+   "val": 0.0007429881718956196,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 20000,
+   "readout": "kerr_delay:100"
+  }
+ },
+ "forr_kloos_n16|0": {
+  "forr_knownf:20": {
+   "nmse": 0.1713167837245025,
+   "val": 0.15147451238045043,
+   "F": 30,
+   "family": "forr_knownf",
+   "size": 20,
+   "readout": "esn:30"
+  },
+  "forr_knownf:200": {
+   "nmse": 0.0020923703292364203,
+   "val": 0.0021488695541620876,
+   "F": 20,
+   "family": "forr_knownf",
+   "size": 200,
+   "readout": "polynarx:(20, 2)"
+  },
+  "forr_knownf:2000": {
+   "nmse": 0.0012854402265761128,
+   "val": 0.0015352122188879989,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 2000,
+   "readout": "kerr_delay:100"
+  },
+  "forr_knownf:20000": {
+   "nmse": 0.0014461888808633425,
+   "val": 0.0013450486781491668,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -2131,58 +2415,66 @@
  },
  "forr_kloos_n16|1": {
   "forr_knownf:20": {
-   "nmse": 0.14830974869002095,
+   "nmse": 0.14821034884530673,
+   "val": 0.1348885920676609,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0015329512013875256,
+   "nmse": 0.0015346773013089872,
+   "val": 0.0017011177128312242,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0014115058964635672,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 2000,
-   "readout": "polynarx:(20, 2)"
-  },
-  "forr_knownf:20000": {
-   "nmse": 0.0014035644881809012,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 20000,
-   "readout": "polynarx:(20, 2)"
-  }
- },
- "forr_kloos_n16|2": {
-  "forr_knownf:20": {
-   "nmse": 0.15570377963789567,
-   "F": 30,
-   "family": "forr_knownf",
-   "size": 20,
-   "readout": "esn:30"
-  },
-  "forr_knownf:200": {
-   "nmse": 0.0015601223420065192,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 200,
-   "readout": "polynarx:(20, 2)"
-  },
-  "forr_knownf:2000": {
-   "nmse": 0.0007519526811837839,
+   "nmse": 0.006204508833696564,
+   "val": 0.0010480007617494579,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.000804443158147037,
+   "nmse": 0.006199865203055301,
+   "val": 0.0008558843391917235,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 20000,
+   "readout": "kerr_delay:100"
+  }
+ },
+ "forr_kloos_n16|2": {
+  "forr_knownf:20": {
+   "nmse": 0.16463984647706426,
+   "val": 0.11746917825530852,
+   "F": 300,
+   "family": "forr_knownf",
+   "size": 20,
+   "readout": "esn:300"
+  },
+  "forr_knownf:200": {
+   "nmse": 0.0017641170321689135,
+   "val": 0.00168453431955194,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 200,
+   "readout": "kerr_delay:100"
+  },
+  "forr_knownf:2000": {
+   "nmse": 0.000984473134397211,
+   "val": 0.0010577676404942918,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 2000,
+   "readout": "kerr_delay:100"
+  },
+  "forr_knownf:20000": {
+   "nmse": 0.0008541717974311702,
+   "val": 0.000799408070034341,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -2191,28 +2483,32 @@
  },
  "forr_kloos_n16|3": {
   "forr_knownf:20": {
-   "nmse": 0.13670885816378137,
+   "nmse": 0.1368105495222832,
+   "val": 0.11542899014320367,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0015952728383174242,
+   "nmse": 0.0017241230087546118,
+   "val": 0.002768627247529525,
    "F": 100,
    "family": "forr_knownf",
    "size": 200,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0012581472366460637,
+   "nmse": 0.0013099983945211782,
+   "val": 0.0014744788005813109,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0008716429189562224,
+   "nmse": 0.0009079239479601659,
+   "val": 0.0015820410858926228,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -2221,28 +2517,32 @@
  },
  "forr_kloos_n16|4": {
   "forr_knownf:20": {
-   "nmse": 0.13533352401679746,
-   "F": 30,
+   "nmse": 0.13826106313673978,
+   "val": 0.08659000016925701,
+   "F": 300,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:30"
+   "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0013886287389531246,
+   "nmse": 0.0013845463583039088,
+   "val": 0.0007213909005780579,
    "F": 300,
    "family": "forr_knownf",
    "size": 200,
    "readout": "esn:300"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0008419455522940016,
+   "nmse": 0.0008385176893137935,
+   "val": 0.00038300931832720397,
    "F": 300,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "esn:300"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0005982149457408296,
+   "nmse": 0.0005967541688233917,
+   "val": 0.0002361114462855682,
    "F": 300,
    "family": "forr_knownf",
    "size": 20000,
@@ -2251,28 +2551,32 @@
  },
  "forr_kloos_n16|5": {
   "forr_knownf:20": {
-   "nmse": 0.1058539069758793,
-   "F": 100,
+   "nmse": 0.11700507543922929,
+   "val": 0.21102314272055833,
+   "F": 300,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:100"
+   "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0013797124993222816,
+   "nmse": 0.001379836635223883,
+   "val": 0.0018255075018422616,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0010534040892915977,
+   "nmse": 0.0010533777786156523,
+   "val": 0.0015181860985627332,
    "F": 20,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0011538935282906571,
+   "nmse": 0.0011546934739625663,
+   "val": 0.0014838054002548947,
    "F": 20,
    "family": "forr_knownf",
    "size": 20000,
@@ -2281,28 +2585,32 @@
  },
  "forr_kloos_n16|6": {
   "forr_knownf:20": {
-   "nmse": 0.10252093328077021,
-   "F": 300,
+   "nmse": 0.1098459858884465,
+   "val": 0.1477810280963873,
+   "F": 100,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:300"
+   "readout": "esn:100"
   },
   "forr_knownf:200": {
-   "nmse": 0.0010440868214320698,
+   "nmse": 0.0010217055026170289,
+   "val": 0.0019359394816722676,
    "F": 100,
    "family": "forr_knownf",
    "size": 200,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0005811674685282284,
+   "nmse": 0.0005213727310286277,
+   "val": 0.000564680161766958,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.00047826454915065724,
+   "nmse": 0.0002723773451434295,
+   "val": 0.000578683948597151,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -2311,28 +2619,32 @@
  },
  "forr_kloos_n16|7": {
   "forr_knownf:20": {
-   "nmse": 0.209270973088756,
+   "nmse": 0.20920754526876206,
+   "val": 0.11902814530787185,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.001953772960522619,
+   "nmse": 0.0019541666474359137,
+   "val": 0.001539158861937873,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0015741993254179167,
+   "nmse": 0.0014356817232852287,
+   "val": 0.0012509672306996987,
    "F": 20,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0016182173315812249,
+   "nmse": 0.0014906552037377274,
+   "val": 0.0013621437106285824,
    "F": 20,
    "family": "forr_knownf",
    "size": 20000,
@@ -2341,28 +2653,32 @@
  },
  "forr_kloos_n16|8": {
   "forr_knownf:20": {
-   "nmse": 0.12922557698993273,
+   "nmse": 0.12949500579186252,
+   "val": 0.10994167867860179,
    "F": 100,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:100"
   },
   "forr_knownf:200": {
-   "nmse": 0.0013039211425167655,
+   "nmse": 0.0013022014074211517,
+   "val": 0.0019266057020486504,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0010158959210638955,
+   "nmse": 0.001012577768593476,
+   "val": 0.001409540583679061,
    "F": 20,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0007840975745618413,
+   "nmse": 0.0007855743393448663,
+   "val": 0.0010274460023353119,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -2371,28 +2687,32 @@
  },
  "forr_kloos_n16|9": {
   "forr_knownf:20": {
-   "nmse": 0.16046145619282426,
-   "F": 100,
+   "nmse": 0.16018303125746558,
+   "val": 0.0997113869797104,
+   "F": 300,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:100"
+   "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0017020447586535055,
-   "F": 20,
+   "nmse": 0.002097207813686963,
+   "val": 0.0011833537997157694,
+   "F": 100,
    "family": "forr_knownf",
    "size": 200,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.001228367082578879,
-   "F": 20,
+   "nmse": 0.0020423581841575826,
+   "val": 0.0006355839052157166,
+   "F": 100,
    "family": "forr_knownf",
    "size": 2000,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0013028501703602603,
+   "nmse": 0.002758263955369352,
+   "val": 0.0006781331435828174,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -2401,28 +2721,32 @@
  },
  "forr_kloos_n18|0": {
   "forr_knownf:20": {
-   "nmse": 0.4546126473528305,
-   "F": 10,
+   "nmse": 0.49272177037560394,
+   "val": 0.4103312583039585,
+   "F": 100,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:10"
+   "readout": "esn:100"
   },
   "forr_knownf:200": {
-   "nmse": 0.0021310233368827514,
+   "nmse": 0.002131023496502829,
+   "val": 0.0018004176604300946,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0013529414959376717,
+   "nmse": 0.0013733573220357537,
+   "val": 0.0012653971142206923,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0012536735997893099,
+   "nmse": 0.0012547142848627626,
+   "val": 0.0015686082512525405,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -2431,58 +2755,66 @@
  },
  "forr_kloos_n18|1": {
   "forr_knownf:20": {
-   "nmse": 0.3917580861473322,
-   "F": 30,
-   "family": "forr_knownf",
-   "size": 20,
-   "readout": "esn:30"
-  },
-  "forr_knownf:200": {
-   "nmse": 0.0015692847678958361,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 200,
-   "readout": "polynarx:(20, 2)"
-  },
-  "forr_knownf:2000": {
-   "nmse": 0.0014079195093359836,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 2000,
-   "readout": "polynarx:(20, 2)"
-  },
-  "forr_knownf:20000": {
-   "nmse": 0.0014145206587896008,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 20000,
-   "readout": "polynarx:(20, 2)"
-  }
- },
- "forr_kloos_n18|2": {
-  "forr_knownf:20": {
-   "nmse": 0.3954113082082833,
+   "nmse": 0.5074394287785102,
+   "val": 0.36662199955141245,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0015192652756183978,
+   "nmse": 0.00157111733413886,
+   "val": 0.0018981993288490998,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0009343604260816287,
+   "nmse": 0.004587406648002467,
+   "val": 0.0010742785541809706,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0008303489821937965,
+   "nmse": 0.0061555668640366976,
+   "val": 0.000977378612653288,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 20000,
+   "readout": "kerr_delay:100"
+  }
+ },
+ "forr_kloos_n18|2": {
+  "forr_knownf:20": {
+   "nmse": 0.4041508308853778,
+   "val": 0.19939067942699693,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 20,
+   "readout": "esn:100"
+  },
+  "forr_knownf:200": {
+   "nmse": 0.0016039563485320662,
+   "val": 0.0015461520004435684,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 200,
+   "readout": "kerr_delay:100"
+  },
+  "forr_knownf:2000": {
+   "nmse": 0.0007963609347393791,
+   "val": 0.0008756414029118697,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 2000,
+   "readout": "kerr_delay:100"
+  },
+  "forr_knownf:20000": {
+   "nmse": 0.0006864953661041778,
+   "val": 0.0007620612754773698,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -2491,28 +2823,32 @@
  },
  "forr_kloos_n18|3": {
   "forr_knownf:20": {
-   "nmse": 0.3972700797249953,
-   "F": 300,
+   "nmse": 0.443231407007671,
+   "val": 0.4503930606984084,
+   "F": 10,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:300"
+   "readout": "esn:10"
   },
   "forr_knownf:200": {
-   "nmse": 0.0017272020285430125,
+   "nmse": 0.001830573026725054,
+   "val": 0.0018673630183622064,
    "F": 100,
    "family": "forr_knownf",
    "size": 200,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.001366168757679695,
+   "nmse": 0.0014184561563337758,
+   "val": 0.0015707846641656736,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.000927906345894324,
+   "nmse": 0.000976510184338799,
+   "val": 0.0016336079207720509,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -2521,28 +2857,32 @@
  },
  "forr_kloos_n18|4": {
   "forr_knownf:20": {
-   "nmse": 0.4624563981704548,
-   "F": 300,
+   "nmse": 0.4761841821505608,
+   "val": 0.20558997798344839,
+   "F": 30,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:300"
+   "readout": "esn:30"
   },
   "forr_knownf:200": {
-   "nmse": 0.0013020509460367955,
+   "nmse": 0.001301222682256128,
+   "val": 0.0006293574357413961,
    "F": 300,
    "family": "forr_knownf",
    "size": 200,
    "readout": "esn:300"
   },
   "forr_knownf:2000": {
-   "nmse": 0.000719718425085962,
-   "F": 100,
+   "nmse": 0.0008379655480431954,
+   "val": 0.0003186507046056964,
+   "F": 300,
    "family": "forr_knownf",
    "size": 2000,
-   "readout": "kerr_delay:100"
+   "readout": "esn:300"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0006600641559483477,
+   "nmse": 0.0006583739496363642,
+   "val": 0.00029681519660301796,
    "F": 300,
    "family": "forr_knownf",
    "size": 20000,
@@ -2551,28 +2891,32 @@
  },
  "forr_kloos_n18|5": {
   "forr_knownf:20": {
-   "nmse": 0.3020930856853349,
-   "F": 30,
+   "nmse": 0.30593179045142643,
+   "val": 0.3316840711217141,
+   "F": 100,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:30"
+   "readout": "esn:100"
   },
   "forr_knownf:200": {
-   "nmse": 0.0013577263729552542,
+   "nmse": 0.0013579316330945576,
+   "val": 0.0023452314209732065,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0010877402331590457,
+   "nmse": 0.0010891353775015601,
+   "val": 0.001290919557527,
    "F": 20,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0011485542075446462,
+   "nmse": 0.0011490646365705428,
+   "val": 0.0014328773084793555,
    "F": 20,
    "family": "forr_knownf",
    "size": 20000,
@@ -2581,28 +2925,32 @@
  },
  "forr_kloos_n18|6": {
   "forr_knownf:20": {
-   "nmse": 0.23671016230829792,
-   "F": 10,
+   "nmse": 0.24393105297799086,
+   "val": 0.27763747508781,
+   "F": 30,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:10"
+   "readout": "esn:30"
   },
   "forr_knownf:200": {
-   "nmse": 0.000940620160719443,
+   "nmse": 0.0008837210770753769,
+   "val": 0.001625413423476345,
    "F": 100,
    "family": "forr_knownf",
    "size": 200,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0005801044602422556,
+   "nmse": 0.0005186790723215531,
+   "val": 0.0007157555011521989,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.00045652083279395774,
+   "nmse": 0.00040073342765718274,
+   "val": 0.0006125535531818072,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -2611,28 +2959,32 @@
  },
  "forr_kloos_n18|7": {
   "forr_knownf:20": {
-   "nmse": 0.5651146401365629,
+   "nmse": 0.5655208564006813,
+   "val": 0.3825598792025762,
    "F": 100,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:100"
   },
   "forr_knownf:200": {
-   "nmse": 0.0022962920253413763,
+   "nmse": 0.002295560659332138,
+   "val": 0.0014838343817807009,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.001495193366693678,
+   "nmse": 0.0014681191187659313,
+   "val": 0.0012432980388841746,
    "F": 20,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.001630222008073563,
+   "nmse": 0.0015076184442133886,
+   "val": 0.001244327149146515,
    "F": 20,
    "family": "forr_knownf",
    "size": 20000,
@@ -2641,28 +2993,32 @@
  },
  "forr_kloos_n18|8": {
   "forr_knownf:20": {
-   "nmse": 0.39025658301491567,
-   "F": 300,
+   "nmse": 0.3969152423067026,
+   "val": 0.3550417100444139,
+   "F": 100,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:300"
+   "readout": "esn:100"
   },
   "forr_knownf:200": {
-   "nmse": 0.0011236184664339729,
+   "nmse": 0.0011236789026366281,
+   "val": 0.001550821592194886,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.000816827581165077,
-   "F": 100,
+   "nmse": 0.0009442414193151142,
+   "val": 0.0014459761990267478,
+   "F": 20,
    "family": "forr_knownf",
    "size": 2000,
-   "readout": "kerr_delay:100"
+   "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0007585872599614759,
+   "nmse": 0.0007607216671791884,
+   "val": 0.0009462545568682868,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -2671,58 +3027,66 @@
  },
  "forr_kloos_n18|9": {
   "forr_knownf:20": {
-   "nmse": 0.38124415441709325,
-   "F": 300,
+   "nmse": 0.4255292690065365,
+   "val": 0.3213039883845374,
+   "F": 10,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:300"
+   "readout": "esn:10"
   },
   "forr_knownf:200": {
-   "nmse": 0.0018451572459126228,
+   "nmse": 0.0018555212057272178,
+   "val": 0.001333182804330078,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0014219337595885071,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 2000,
-   "readout": "polynarx:(20, 2)"
-  },
-  "forr_knownf:20000": {
-   "nmse": 0.0013301683810997046,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 20000,
-   "readout": "polynarx:(20, 2)"
-  }
- },
- "forr_kloos_n20|0": {
-  "forr_knownf:20": {
-   "nmse": 0.48864938415927855,
-   "F": 300,
-   "family": "forr_knownf",
-   "size": 20,
-   "readout": "esn:300"
-  },
-  "forr_knownf:200": {
-   "nmse": 0.0020852727818024713,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 200,
-   "readout": "polynarx:(20, 2)"
-  },
-  "forr_knownf:2000": {
-   "nmse": 0.0013437254880297375,
+   "nmse": 0.0014844284688938514,
+   "val": 0.0006336420327526466,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0012312681994603835,
+   "nmse": 0.0014532698468546115,
+   "val": 0.0007944199291426822,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 20000,
+   "readout": "kerr_delay:100"
+  }
+ },
+ "forr_kloos_n20|0": {
+  "forr_knownf:20": {
+   "nmse": 0.49870951978341593,
+   "val": 0.31179851644144735,
+   "F": 30,
+   "family": "forr_knownf",
+   "size": 20,
+   "readout": "esn:30"
+  },
+  "forr_knownf:200": {
+   "nmse": 0.002127573125280948,
+   "val": 0.0016695272733561917,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 200,
+   "readout": "kerr_delay:100"
+  },
+  "forr_knownf:2000": {
+   "nmse": 0.0018101372822075133,
+   "val": 0.0017147611396304328,
+   "F": 20,
+   "family": "forr_knownf",
+   "size": 2000,
+   "readout": "polynarx:(20, 2)"
+  },
+  "forr_knownf:20000": {
+   "nmse": 0.0012341816459709696,
+   "val": 0.0014256914893073238,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -2731,58 +3095,66 @@
  },
  "forr_kloos_n20|1": {
   "forr_knownf:20": {
-   "nmse": 0.3564777075664132,
-   "F": 300,
+   "nmse": 0.4312774583645482,
+   "val": 0.29443712831692337,
+   "F": 100,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:300"
+   "readout": "esn:100"
   },
   "forr_knownf:200": {
-   "nmse": 0.0017246258463306412,
+   "nmse": 0.0017228954959613108,
+   "val": 0.001595523895563524,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0014024205850841234,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 2000,
-   "readout": "polynarx:(20, 2)"
-  },
-  "forr_knownf:20000": {
-   "nmse": 0.0015792596175908703,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 20000,
-   "readout": "polynarx:(20, 2)"
-  }
- },
- "forr_kloos_n20|2": {
-  "forr_knownf:20": {
-   "nmse": 0.3592305376944935,
-   "F": 10,
-   "family": "forr_knownf",
-   "size": 20,
-   "readout": "esn:10"
-  },
-  "forr_knownf:200": {
-   "nmse": 0.0015334488408217937,
-   "F": 20,
-   "family": "forr_knownf",
-   "size": 200,
-   "readout": "polynarx:(20, 2)"
-  },
-  "forr_knownf:2000": {
-   "nmse": 0.0008282351724644901,
+   "nmse": 0.0036030544744769595,
+   "val": 0.0011030241546038935,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0007964635363323739,
+   "nmse": 0.005724052049376684,
+   "val": 0.0008821929870981257,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 20000,
+   "readout": "kerr_delay:100"
+  }
+ },
+ "forr_kloos_n20|2": {
+  "forr_knownf:20": {
+   "nmse": 0.41701835828602657,
+   "val": 0.2958761061255631,
+   "F": 30,
+   "family": "forr_knownf",
+   "size": 20,
+   "readout": "esn:30"
+  },
+  "forr_knownf:200": {
+   "nmse": 0.0015320254852006314,
+   "val": 0.0016243816078016487,
+   "F": 20,
+   "family": "forr_knownf",
+   "size": 200,
+   "readout": "polynarx:(20, 2)"
+  },
+  "forr_knownf:2000": {
+   "nmse": 0.0008743659953221539,
+   "val": 0.0010181077508233055,
+   "F": 100,
+   "family": "forr_knownf",
+   "size": 2000,
+   "readout": "kerr_delay:100"
+  },
+  "forr_knownf:20000": {
+   "nmse": 0.0008491322890673203,
+   "val": 0.0008285148740064366,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -2791,28 +3163,32 @@
  },
  "forr_kloos_n20|3": {
   "forr_knownf:20": {
-   "nmse": 0.4289153892517629,
-   "F": 30,
+   "nmse": 0.4544766540654372,
+   "val": 0.3524290350875275,
+   "F": 10,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "kerr_delay:30"
+   "readout": "esn:10"
   },
   "forr_knownf:200": {
-   "nmse": 0.0017791873645573782,
+   "nmse": 0.0019421557119242985,
+   "val": 0.002261363461376593,
    "F": 100,
    "family": "forr_knownf",
    "size": 200,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.001011144289254429,
+   "nmse": 0.0011306095345706773,
+   "val": 0.0015677171556898151,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0008840559791254121,
+   "nmse": 0.0009522946270023597,
+   "val": 0.0015898892938896135,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -2821,28 +3197,32 @@
  },
  "forr_kloos_n20|4": {
   "forr_knownf:20": {
-   "nmse": 0.4782075586119965,
+   "nmse": 0.478224314626998,
+   "val": 0.3222388954595672,
    "F": 300,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0015312836549757913,
+   "nmse": 0.0015281313230509196,
+   "val": 0.0006405513463072053,
    "F": 300,
    "family": "forr_knownf",
    "size": 200,
    "readout": "esn:300"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0007222559311434755,
-   "F": 100,
+   "nmse": 0.0008094526578328892,
+   "val": 0.00031587351368288707,
+   "F": 300,
    "family": "forr_knownf",
    "size": 2000,
-   "readout": "kerr_delay:100"
+   "readout": "esn:300"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0006553104260468151,
+   "nmse": 0.0006556701350035098,
+   "val": 0.00022537531573290685,
    "F": 300,
    "family": "forr_knownf",
    "size": 20000,
@@ -2851,28 +3231,32 @@
  },
  "forr_kloos_n20|5": {
   "forr_knownf:20": {
-   "nmse": 0.2949599263628938,
+   "nmse": 0.29492765542711724,
+   "val": 0.49007458124143893,
    "F": 100,
    "family": "forr_knownf",
    "size": 20,
    "readout": "esn:100"
   },
   "forr_knownf:200": {
-   "nmse": 0.0012107210775041631,
+   "nmse": 0.0012107210775040504,
+   "val": 0.001683653398913687,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0011174817694490525,
+   "nmse": 0.0011196857748276877,
+   "val": 0.001607361069576676,
    "F": 20,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0011525446535592249,
+   "nmse": 0.0011511073498263649,
+   "val": 0.001369452081495418,
    "F": 20,
    "family": "forr_knownf",
    "size": 20000,
@@ -2881,28 +3265,32 @@
  },
  "forr_kloos_n20|6": {
   "forr_knownf:20": {
-   "nmse": 0.2895791957205877,
-   "F": 100,
+   "nmse": 0.2917905976851191,
+   "val": 0.37933183562101486,
+   "F": 300,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:100"
+   "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.000921551250346127,
+   "nmse": 0.0008837950783954926,
+   "val": 0.001839785897907743,
    "F": 100,
    "family": "forr_knownf",
    "size": 200,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0005433566529837082,
+   "nmse": 0.0003672653318594332,
+   "val": 0.0008000992060456673,
    "F": 100,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.00046031774753196555,
+   "nmse": 0.0002702360416617576,
+   "val": 0.0005708793763874357,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -2911,28 +3299,32 @@
  },
  "forr_kloos_n20|7": {
   "forr_knownf:20": {
-   "nmse": 0.5884252492098127,
-   "F": 100,
+   "nmse": 0.6435227008677478,
+   "val": 0.40421770975743926,
+   "F": 300,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:100"
+   "readout": "esn:300"
   },
   "forr_knownf:200": {
-   "nmse": 0.0026281615679233567,
+   "nmse": 0.0026259986081336533,
+   "val": 0.001484713211202477,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0015848227809190072,
+   "nmse": 0.0015453698905718517,
+   "val": 0.0012934561956188847,
    "F": 20,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0016219786313582017,
+   "nmse": 0.0014956026641872759,
+   "val": 0.001244085597634062,
    "F": 20,
    "family": "forr_knownf",
    "size": 20000,
@@ -2941,28 +3333,32 @@
  },
  "forr_kloos_n20|8": {
   "forr_knownf:20": {
-   "nmse": 0.3518082076062221,
-   "F": 300,
+   "nmse": 0.354003176539646,
+   "val": 0.3586219760504226,
+   "F": 100,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:300"
+   "readout": "esn:100"
   },
   "forr_knownf:200": {
-   "nmse": 0.0011932686505977056,
+   "nmse": 0.0011901110602503483,
+   "val": 0.0019482259497019554,
    "F": 20,
    "family": "forr_knownf",
    "size": 200,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0009451569783464042,
+   "nmse": 0.0009450651924044111,
+   "val": 0.0014726338655925693,
    "F": 20,
    "family": "forr_knownf",
    "size": 2000,
    "readout": "polynarx:(20, 2)"
   },
   "forr_knownf:20000": {
-   "nmse": 0.0007583480999667821,
+   "nmse": 0.0007601490167898067,
+   "val": 0.0010263346453154415,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,
@@ -2971,28 +3367,32 @@
  },
  "forr_kloos_n20|9": {
   "forr_knownf:20": {
-   "nmse": 0.38422398705828126,
-   "F": 300,
+   "nmse": 0.39135856373917655,
+   "val": 0.3571231121368554,
+   "F": 100,
    "family": "forr_knownf",
    "size": 20,
-   "readout": "esn:300"
+   "readout": "esn:100"
   },
   "forr_knownf:200": {
-   "nmse": 0.0015768995247707103,
-   "F": 20,
+   "nmse": 0.0021284884407602204,
+   "val": 0.0014239183756858626,
+   "F": 100,
    "family": "forr_knownf",
    "size": 200,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   },
   "forr_knownf:2000": {
-   "nmse": 0.0013258730287439688,
-   "F": 20,
+   "nmse": 0.0014758297563457693,
+   "val": 0.0007320995055385093,
+   "F": 100,
    "family": "forr_knownf",
    "size": 2000,
-   "readout": "polynarx:(20, 2)"
+   "readout": "kerr_delay:100"
   },
   "forr_knownf:20000": {
-   "nmse": 0.001220041948320091,
+   "nmse": 0.0019099656022898556,
+   "val": 0.0006564308923627696,
    "F": 100,
    "family": "forr_knownf",
    "size": 20000,

@@ -35,8 +35,8 @@ def test_shot_noise_monotone_and_baseline_runs():
     X, V = GaussianCV(4).run(t["u"])
     c = shot_curve(X, V, t, np.random.default_rng(0), shots=[1e2, 1e6, np.inf])
     assert c[1e2] >= c[np.inf] - 1e-9
-    nm, F = tune(t, "esn", 30, 3, 0)
-    assert 0 < nm < 1.0 and F == 30
+    nm, F, val = tune(t, "esn", 30, 3, 0)
+    assert 0 < nm < 1.0 and F == 30 and val > 0
 
 
 def test_exact_lindblad_matches_trotter_kraus_for_small_dt():
@@ -88,7 +88,7 @@ def test_wave3_kerr_delay_q_and_weak_measurement():
     rho = np.zeros((16, 16), complex); rho[0, 0] = 1
     rho = W._evolve(W._encode(rho, 0.4))
     e, var = W._measure(rho)
-    assert abs(np.trace(rho) - 1) < 1e-10 and np.all(var >= (1 - 0.09) / 0.09 - 1e-9)
+    assert abs(np.trace(rho) - 1) < 1e-10 and var.shape == (10, 10) and np.all(np.diag(var) >= (1 - 0.09) / 0.09 - 1e-9)  # covariance of the 4 z + 6 zz estimators
     t = quantum_input(T_train=40, T_test=20, target="entropy")
     assert t["name"] == "qin_local_S" and np.all(t["y"][:, 0] >= -1e-9) and np.all(t["y"][:, 0] <= 2 + 1e-9)
 
@@ -170,3 +170,57 @@ def test_affine_masking_keeps_phi_and_hides_block_structure():
     from qrcfit.tasks import forrelation_mm_stream
     t = forrelation_mm_stream(10, T_train=30, T_test=20, masked=True)
     assert t["name"] == "forr_mmx_n10" and abs(t["phi_yes"] - 1) < 1e-9
+
+
+def test_weak_readout_covariance_matches_sampling():
+    """_zcov against direct sampling of the two-outcome weak measurement, and its diagonal against the closed
+    forms 1/g^2 - <Z>^2 (one-body) and 1/g^4 - <ZZ>^2 (two-body)."""
+    from qrcfit.reservoirs import _zcov
+    g = 0.3; R = SpinReset(3, "random", 1.0, 1, "z+zz", seed=1, weak=g)
+    X, C = R.run(np.linspace(0.1, 0.9, 6)[:, None])
+    assert C.shape == (6, 6, 6)
+    assert np.allclose(np.diag(C[-1])[:3], 1 / g ** 2 - X[-1, :3] ** 2) and np.allclose(np.diag(C[-1])[3:], 1 / g ** 4 - X[-1, 3:] ** 2)
+    rng = np.random.default_rng(0)
+    pz = rng.dirichlet(np.ones(8)); n = 400000
+    z = rng.choice(8, n, p=pz); zb = 1 - 2 * ((z[:, None] >> np.array([2, 1, 0])) & 1)  # qubit 0 = most significant bit
+    r = np.where(rng.uniform(size=zb.shape) < (1 + g * zb) / 2, 1, -1)
+    feats = np.stack([r[:, 0] / g, r[:, 1] / g, r[:, 2] / g, r[:, 0] * r[:, 1] / g ** 2, r[:, 0] * r[:, 2] / g ** 2, r[:, 1] * r[:, 2] / g ** 2], 1)
+    Cth = _zcov(pz, R.masks, g); Cmc = np.cov(feats.T)
+    exp = [np.sum(pz * np.array([(-1) ** bin(k & m).count("1") for k in range(8)])) for m in R.masks]
+    assert np.allclose(feats.mean(0), exp, atol=6 * np.sqrt(np.diag(Cth) / n).max())
+    assert np.allclose(Cmc, Cth, rtol=0.03, atol=0.03 * np.sqrt(np.outer(np.diag(Cth), np.diag(Cth))).max())
+    t = narma(5, T_train=300, T_test=150)
+    Xw, Cw = SpinReset(4, "random", 1.0, 1, "z+zz", seed=0, weak=0.3).run(t["u"])
+    c = shot_curve(Xw, Cw, t, np.random.default_rng(0), shots=[1e3, np.inf])
+    assert c[1e3] >= c[np.inf] - 1e-9
+
+
+def test_linear_cv_closed_form_matches_fock_code():
+    """chi = 0: the coherent-state solution used for the linear single-mode and delay-line reservoirs equals the Fock-space code."""
+    from qrcfit.reservoirs import KerrCV, KerrDelayQ
+    u = np.random.default_rng(0).uniform(0, 1, (40, 1))
+    a = KerrCV(chi=0.0, eps0=0.2, V=2); b = KerrCV(chi=0.0, eps0=0.2, V=2); b.chi = 1e-300  # b takes the Fock path with the same propagators
+    for x, y in zip(a.run(u), b.run(u)):
+        assert np.allclose(x, y, atol=1e-8)
+    for x, y in zip(KerrDelayQ(D=4, chi=0.0, eps0=0.2, dim=20).run(u), KerrDelayQ(D=4, chi=0.0, eps0=0.2, dim=20, fock=True).run(u)):
+        assert np.allclose(x, y, atol=1e-8)
+    a = TwoModeCV(chi=0.0, eps0=0.05, dim=6, coupling="cascade", readout="moments"); b = TwoModeCV(chi=0.0, eps0=0.05, dim=6, coupling="cascade", readout="moments"); b.lin = None
+    for x, y in zip(a.run(u[:15]), b.run(u[:15])):  # weak drive: six Fock levels are converged
+        assert np.allclose(x, y, atol=1e-6)
+
+
+def test_kerr_delay_matches_direct_lindblad_propagation():
+    """Real-basis interpolated propagator against a direct complex density-matrix propagation (constant drive, chi > 0)."""
+    from scipy.linalg import expm
+    d, chi, kappa, eps = 10, 0.7, 0.2, 0.3 * 0.37  # eps = eps0 * u * mask
+    R = KerrDelayQ(D=1, chi=chi, kappa=kappa, eps0=0.3, dim=d, levels=33); R.mask[:] = 1.0
+    X, V = R.run(np.full((4, 1), 0.37))
+    a = np.diag(np.sqrt(np.arange(1, d)), 1); ad = a.T; n = ad @ a; Id = np.eye(d)
+    H = chi * ad @ ad @ a @ a + 1j * eps * (ad - a)
+    L = -1j * (np.kron(Id, H) - np.kron(H.T, Id)) + kappa * (np.kron(a.conj(), a) - 0.5 * np.kron(Id, n) - 0.5 * np.kron(n.T, Id))
+    v = np.zeros(d * d, complex); v[0] = 1; P = expm(L); x = (a + ad) / np.sqrt(2); p = (a - ad) / (1j * np.sqrt(2))
+    for t in range(4):
+        v = P @ v; rho = v.reshape(d, d, order="F")
+        ref = [np.trace(o @ rho).real for o in (x, p, n)]
+        assert np.allclose(X[t], ref, atol=1e-7), (X[t], ref)
+        assert np.allclose(V[t], [np.trace(o @ o @ rho).real - m ** 2 for o, m in zip((x, p, n), ref)], atol=1e-7)

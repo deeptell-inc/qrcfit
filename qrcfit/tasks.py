@@ -258,7 +258,7 @@ def forrelation_stream(n=12, family="kloosterman", T_train=1000, T_test=500, see
     return out
 
 
-def all_tasks(seed=0, quick=False):
+def all_tasks(seed=0, quick=False, oracle=True):
     kw = dict(seed=seed)
     if quick:
         kw.update(T_train=300, T_test=150)
@@ -278,7 +278,7 @@ def all_tasks(seed=0, quick=False):
            with_noise(narma(10, **kw), 0.05, seed, "_n5"), with_noise(memory_capacity(30, **kw), 0.05, seed, "_n5"),
            quantum_input(access="local", **kw), quantum_input(access="full", **kw),
            quantum_input(access="local", target="entropy", **kw), quantum_input(access="full", target="entropy", **kw)]
-    if not quick:
+    if not quick and oracle:
         for n in (10, 12, 14, 16):
             ts += [forrelation_stream(n, "kloosterman", **kw), forrelation_stream(n, "gold", **kw)]
         ts += [forrelation_stream(18, "kloosterman", **kw), forrelation_stream(20, "kloosterman", **kw)]
@@ -309,4 +309,4 @@ def get_task(name, seed=0, quick=False):
     if m:
         from .forrelation import drift_stream
         return drift_stream(int(m.group(1)), seed=seed)
-    return all_tasks(seed, quick)[name]
+    return all_tasks(seed, quick, oracle=False)[name]  # classical- and quantum-input tasks only: the oracle streams are slow to build

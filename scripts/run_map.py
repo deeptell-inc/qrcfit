@@ -18,10 +18,10 @@ import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from qrcfit.tasks import all_tasks, get_task
 from qrcfit.reservoirs import quantum_configs
-from qrcfit.baselines import all_baselines
+from qrcfit.baselines import all_baselines, select
 from qrcfit.evaluate import shot_curve, SHOTS
 
-ROOT = os.path.join(os.path.dirname(__file__), "..", "results")
+ROOT = os.environ.get("QRCFIT_RESULTS") or os.path.join(os.path.dirname(__file__), "..", "results")
 os.makedirs(ROOT, exist_ok=True)
 BASE_CACHE = os.path.join(ROOT, "baselines.json")
 OUT = os.path.join(ROOT, "map.jsonl")
@@ -55,11 +55,13 @@ def quantum_job(cname, tname, seed, quick):
         return dict(config=cname, task=tname, seed=seed, F=int(res.F),
                     curve={("inf" if np.isinf(S) else f"{S:.0e}"): float(v) for S, v in curve.items()},
                     sim_seconds=time.time() - t0)
+    res.n_fit = task["washout"] + task["T_train"]  # any feature preprocessing inside a reservoir is fitted on this slice
     if getattr(res, "accepts", "u") == "task":
         X, V = res.run_task(task)
     else:
         X, V = res.run(task["u"], task["rho_seq"]) if "rho_seq" in task else res.run(task["u"])
-    curve = shot_curve(X, V, task, np.random.default_rng(seed + 7))
+    # online (weak) readouts get the extra level S = 3e5: the W = 1 expenditure equal to S = 1e4 with W = 30 replays
+    curve = shot_curve(X, V, task, np.random.default_rng(seed + 7), SHOTS + [3e5] if getattr(res, "weak", None) else SHOTS)
     return dict(config=cname, task=tname, seed=seed, F=int(X.shape[1]),
                 curve={("inf" if np.isinf(S) else f"{S:.0e}"): float(v) for S, v in curve.items()},
                 sim_seconds=time.time() - t0)
@@ -73,12 +75,15 @@ def _compat(cname, tname, allt):
 
 
 def derive(cell, base):
+    """Classical references are the TEST scores of the candidates selected on VALIDATION scores (over all
+    families and sizes, and over those with at most F_q features). `*_testmin` keep the retrospective minimum
+    over test scores, which no protocol could have selected, for comparison only."""
     Fq = cell["F"]
     q_inf = cell["curve"]["inf"]
-    best_all = min(v["nmse"] for v in base.values())
+    k_all = select(base); best_all = base[k_all]["nmse"]
     Fmin = min(v["F"] for v in base.values())
-    eq = [v["nmse"] for v in base.values() if v["F"] <= max(Fq, Fmin)]
-    best_eq = min(eq)
+    eqc = {k: v for k, v in base.items() if v["F"] <= max(Fq, Fmin)}
+    best_eq = eqc[select(eqc)]["nmse"]
     S_star = None
     for S in SHOTS:
         key = "inf" if np.isinf(S) else f"{S:.0e}"
@@ -87,7 +92,8 @@ def derive(cell, base):
     esn = sorted(((v["size"], v["nmse"]) for v in base.values() if v["family"] == "esn"))
     M_star = next((m for m, e in esn if e <= q_inf), None)
     s_ok = S_star is not None and S_star != "inf" and float(S_star) <= 1e4
-    cell.update(best_classical=best_all, best_classical_eqW=best_eq, best_classical_name=min(base, key=lambda k: base[k]["nmse"]),
+    cell.update(best_classical=best_all, best_classical_eqW=best_eq, best_classical_name=k_all,
+                best_classical_testmin=min(v["nmse"] for v in base.values()), best_classical_eqW_testmin=min(v["nmse"] for v in eqc.values()),
                 acc_win_best=bool(q_inf < best_all), acc_win_eqW=bool(q_inf < best_eq),
                 S_star=S_star, M_star=M_star, scale_win=bool(s_ok and (M_star is None or M_star > Fq)))
     return cell
@@ -125,7 +131,7 @@ def main():
         for f in as_completed(futs):
             t, s, b, dt = f.result(); base[f"{t}|{s}"] = b
             _save_baselines(base)
-            print(f"[baseline] {t} seed{s} {dt:.0f}s best={min(v['nmse'] for v in b.values()):.3g}", flush=True)
+            print(f"[baseline] {t} seed{s} {dt:.0f}s selected={b[select(b)]['nmse']:.3g}", flush=True)
         allt = None  # compatibility is decided from names (no suite build needed)
         futs = [ex.submit(quantum_job, c, t, s, a.quick) for c in configs for t in tasks for s in seeds
                 if (c, t, s) not in done and _compat(c, t, allt) and (pairs is None or (c, t) in pairs)]

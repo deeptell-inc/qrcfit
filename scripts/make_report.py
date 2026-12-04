@@ -2,8 +2,8 @@
 
 All win criteria are recomputed here from the raw curves, so definitions can be changed post hoc.
   q        : NMSE of the quantum reservoir with exact expectations (S = inf)
-  cls      : best tuned classical over all families and sizes
-  eqW      : best tuned classical among baselines with <= F_q features (equal readout cost)
+  cls      : tuned classical model selected on validation data over all families and sizes (its test NMSE)
+  eqW      : the same selection among baselines with <= F_q features (equal readout cost)
   S*_eq    : smallest shot count with NMSE_q(S) <= eqW ;  S*_cls : same against cls
   M*       : smallest ESN size with NMSE <= q  (None = no ESN size up to 1000 reaches it)
   A        : accuracy win vs cls in every seed            a : accuracy win vs eqW in every seed
@@ -20,7 +20,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "results")
+ROOT = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("QRCFIT_RESULTS") or os.path.join(os.path.dirname(__file__), "..", "results")
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from qrcfit.baselines import select  # noqa: E402
 SHOTS = [1e2, 1e3, 1e4, 1e5, 1e6]
 rows = [json.loads(l) for l in open(os.path.join(ROOT, "map.jsonl"))]
 base = json.load(open(os.path.join(ROOT, "baselines.json")))
@@ -29,10 +31,10 @@ base = json.load(open(os.path.join(ROOT, "baselines.json")))
 def derive(r):
     b = base[f"{r['task']}|{r['seed']}"]
     Fq = r["F"]; q = r["curve"]["inf"]
-    cls = min(v["nmse"] for v in b.values()); cls_name = min(b, key=lambda k: b[k]["nmse"])
+    cls_name = select(b); cls = b[cls_name]["nmse"]  # test error of the validation-selected candidate
     Fmin = min(v["F"] for v in b.values())
     eqc = {k: v for k, v in b.items() if v["F"] <= max(Fq, Fmin)}
-    eqW = min(v["nmse"] for v in eqc.values()); eq_name = min(eqc, key=lambda k: eqc[k]["nmse"])
+    eq_name = select(eqc); eqW = eqc[eq_name]["nmse"]
 
     def sstar(th):
         for S in SHOTS:
@@ -73,9 +75,9 @@ def agg(ds, cfg=""):
 A = {k: agg(v, k[0]) for k, v in cells.items()}
 
 fig, axes = plt.subplots(1, 3, figsize=(2 + 0.9 * len(tasks) * 3, 0.45 * len(configs) + 2), gridspec_kw=dict(wspace=0.5))
-for ax, key, title in [(axes[0], "ratio", "log10 NMSE_q(∞) / best classical (any size)   ◆ = A & S*_cls×W≤3e5"),
-                       (axes[1], "ratio_eq", "log10 NMSE_q(∞) / best classical at ≤ F_q weights   ★ = scale win"),
-                       (axes[2], "ratio_budget", "log10 NMSE_q(3e5 shot-ops) / best classical (any size)")]:
+for ax, key, title in [(axes[0], "ratio", "log10 NMSE_q(∞) / selected classical (any size)   ◆ = A & S*_cls×W≤3e5"),
+                       (axes[1], "ratio_eq", "log10 NMSE_q(∞) / selected classical at ≤ F_q weights   ★ = scale win"),
+                       (axes[2], "ratio_budget", "log10 NMSE_q(3e5 shot-ops) / selected classical (any size)")]:
     Mx = np.array([[A[(c, t)][key] if (c, t) in A else np.nan for t in tasks] for c in configs])
     im = ax.imshow(Mx, cmap="RdBu_r", vmin=-1.5, vmax=1.5, aspect="auto")
     ax.set_xticks(range(len(tasks))); ax.set_xticklabels(tasks, rotation=60, ha="right", fontsize=8)
@@ -110,7 +112,7 @@ for c in configs:
         L.append(f"| {c} | {t} | {a['Fq']} | {a['q']:.3g} | {a['q_budget']:.3g} | {a['cls']:.3g} ({a['cls_name']}) | {a['eqW']:.3g} ({a['eq_name']}) | {fs(a['S_eq'])} | {fs(a['S_cls'])} | {a['W']} | "
                  f"{'>1000' if np.isinf(a['M']) else int(a['M'])} | {'**Y**' if a['A'] else ''} | {'y' if a['a'] else ''} | {'★' if a['scale'] else ''} | {'◆' if a['both'] else ''} |")
 L += ["", "## Wins by axis", ""]
-for name, k in [("A: accuracy vs best classical (any size), all seeds", "A"), ("a: accuracy vs equal-readout-cost classical, all seeds", "a"),
+for name, k in [("A: accuracy vs selected classical (any size), all seeds", "A"), ("a: accuracy vs equal-readout-cost classical, all seeds", "a"),
                 ("★ scale win", "scale"), ("◆ both (A and S*_cls × W ≤ 3e5)", "both")]:
     w = [(c, t) for (c, t), a in A.items() if a[k]]
     L.append(f"- **{name}:** {len(w)}/{len(A)} cells")

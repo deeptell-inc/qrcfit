@@ -19,3 +19,7 @@ dist/
 submission.json
 results/baselines.json.lock
 results/baselines.json.tmp
+paper-*/
+paper-*.zip
+results_r1/
+results_v0.1.1/

@@ -1,4 +1,4 @@
-"""Wave-4 matched-query report for the Forrelation oracle-input tasks.
+"""Matched-query report for the Forrelation oracle-input tasks.
 Quantum: m shots/step = 2m oracle queries/step. Classical: Q queries/step (naive sampling, optimistic sqrt(N)
 surrogate, degree-2 ANF attack). Both sides get the same tuned readout (readout_best). Prints a table and
 writes results/forr_matched.md.  ✚ = quantum NMSE at m shots is below every classical estimator that uses
@@ -10,12 +10,12 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from qrcfit.tasks import forrelation_stream
 from qrcfit.forrelation import drift_stream
 
-ROOT = os.path.join(os.path.dirname(__file__), "..", "results")
+ROOT = os.environ.get("QRCFIT_RESULTS") or os.path.join(os.path.dirname(__file__), "..", "results")
 rows = [json.loads(l) for l in open(os.path.join(ROOT, "map.jsonl")) if '"forr_qrc"' in l]
 base = json.load(open(os.path.join(ROOT, "baselines.json")))
 tasks = sorted({r["task"] for r in rows}, key=lambda t: (t.split("_")[0] != "forr", t.split("_")[1], int(t.split("_n")[1])))
 M = [1e2, 1e3, 1e4]
-L = ["# Wave 4: Forrelation oracle-input tasks — matched query budgets", "",
+L = ["# Forrelation oracle-input tasks — matched query budgets", "",
      "quantum(m) = NMSE with m shots/step (2m queries). classical(Q) = naive / pairs (implemented √N-query all-pairs estimator) at Q queries; anf2 = degree-2 ANF attack at its own query count. All with the same tuned readout. Medians over the seeds listed per row; ✚ = query win in every seed (quantum at 2m queries beats every classical with ≤ 20m queries).", "",
      "| task | N | Φ_YES | seeds | quantum m=1e2 [IQR] / 1e3 / 1e4 / ∞ | classical Q=200 naive/pairs | Q=2000 naive/pairs | Q=20000 naive/pairs [IQR] | anf2 (Q) or white-box Q=200/2000/20000 | full-info (Q=N, same readout) | ✚ |", "|---|---|---|---|---|---|---|---|---|---|---|"]
 summary = {}

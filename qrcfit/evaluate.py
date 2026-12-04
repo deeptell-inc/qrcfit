@@ -37,11 +37,18 @@ def fit_predict(X, task):
 
 
 def shot_curve(X, V, task, rng, shots=SHOTS):
-    """V: per-feature single-shot variance (T,F) or (F,). Returns {S: nmse}. Noise is fresh per shot level,
-    applied to train and test alike (features are estimated from S repetitions at every time step)."""
+    """V: per-feature single-shot variance (T,F) or (F,), or the full single-shot covariance (T,F,F) of features
+    estimated from the same shots. Returns {S: nmse}. Noise is fresh per shot level, applied to train and test
+    alike (features are estimated from S repetitions at every time step)."""
     out = {}
-    V = np.broadcast_to(V, X.shape)
+    if np.ndim(V) == 3:
+        w, U = np.linalg.eigh(V)
+        L = U * np.sqrt(np.maximum(w, 0))[:, None, :]  # (T,F,F) factor: L L^T = V
+        draw = lambda: np.einsum("tij,tj->ti", L, rng.standard_normal(X.shape))
+    else:
+        sd = np.sqrt(np.broadcast_to(V, X.shape))
+        draw = lambda: rng.standard_normal(X.shape) * sd
     for S in shots:
-        Xs = X if np.isinf(S) else X + rng.standard_normal(X.shape) * np.sqrt(V / S)
+        Xs = X if np.isinf(S) else X + draw() / np.sqrt(S)
         out[S] = fit_predict(Xs, task)
     return out

@@ -18,8 +18,8 @@ Circuit check (n=6, gate-level): Phi = 0.7812, P(accept) = 0.8906 = (1+Phi)/2.
 |---|---|---|
 | quantum 2-query circuit | 200 | 0.0109 |
 | quantum 2-query circuit | 2000 | 0.0047 |
-| classical all-pairs estimator | 200 | 0.9957 |
-| classical all-pairs estimator | 2000 | 0.1599 |
+| classical all-pairs estimator | 200 | 1.0275 |
+| classical all-pairs estimator | 2000 | 0.1597 |
 | classical all-pairs estimator | 20000 | 0.0051 |
 
 Query model only: the cost of implementing the oracles is not counted, and the quantum side is emulated (one FWHT per step). 10-seed versions of these cells are in `results/forr_matched.md`.

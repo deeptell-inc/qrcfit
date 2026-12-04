@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from qrcfit.tasks import forrelation_mm_stream
 from qrcfit.forrelation import fresh_pair
 from qrcfit.baselines import readout_best
-ROOT = os.path.join(os.path.dirname(__file__), "..", "results"); OUT = os.path.join(ROOT, "forr_mm_attack.json")
+ROOT = os.environ.get("QRCFIT_RESULTS") or os.path.join(os.path.dirname(__file__), "..", "results"); OUT = os.path.join(ROOT, "forr_mm_attack.json")
 
 
 def attack(f, g, k):
@@ -49,7 +49,7 @@ if __name__ == "__main__":
                 task = forrelation_mm_stream(n, seed=seed, masked=masked); T = len(task["phi"]); est = np.zeros(T); qs = np.zeros(T, int)
                 for t in range(T):
                     ft, gt = fresh_pair(task, t); est[t], qs[t] = attack(ft, gt, n // 2)
-                nm, name = readout_best(est[:, None], task, seed)
+                nm, name, _ = readout_best(est[:, None], task, seed)
                 err = np.abs(est - task["phi"])
                 out[key] = dict(max_abs_err_phi=float(err.max()), frac_steps_wrong=float(np.mean(err > 0.5)), max_queries=int(qs.max()), mean_queries=float(qs.mean()), nmse=nm, readout=name)
                 json.dump(out, open(OUT, "w"), indent=1); print(key, out[key], flush=True)

@@ -70,20 +70,51 @@ def _relax_kraus(T1, T2, dt):
 
 
 def _weak_kraus(g):
-    """Ensemble-averaged channel of a weak Gaussian measurement of sigma_z with strength g in (0,1]:
-    dephasing with coherence factor sqrt(1-g^2) (g=1 projective). ponytail: Gaussian-pointer model, no
-    conditional trajectories; signal variance per shot is (1-<O>^2) + (1-g^2)/g^2 (Mujal+ 2023 scaling)."""
+    """Ensemble-averaged channel of a two-outcome weak measurement of sigma_z with strength g in (0,1]:
+    Kraus operators M_r = sqrt((1 + r g sigma_z) / 2), r = +-1, so that P(r | z) = (1 + r g z) / 2 and the
+    unconditional map is dephasing with coherence factor sqrt(1-g^2) (g=1 projective). Returned in the
+    equivalent {I, sigma_z} form. ponytail: no conditional trajectories; the single-shot estimator of a
+    k-body z product is prod(r_i) / g^k (see _zcov for its variance and covariance)."""
     c = np.sqrt(1 - g ** 2)
     return [np.sqrt((1 + c) / 2) * I2.astype(complex), np.sqrt((1 - c) / 2) * SZ]
+
+
+def _wht(p):
+    """Walsh-Hadamard transform of a length-2^n vector: out[m] = sum_z p[z] (-1)^popcount(z & m)."""
+    a = np.array(p, float); h = 1
+    while h < len(a):
+        a = a.reshape(-1, 2, h); a = np.stack([a[:, 0] + a[:, 1], a[:, 0] - a[:, 1]], 1).reshape(-1); h *= 2
+    return a
+
+
+def _zcov(pz, masks, g):
+    """Single-shot covariance of the estimators prod_{i in A} r_i / g^|A| of z-basis products Z_A, when every
+    qubit is read in the same shot by a two-outcome measurement of strength g with independent detector noise
+    (g = 1: projective). With P(r | z) = prod_i (1 + g r_i z_i) / 2 one has E[prod_{i in C} r_i] = g^|C| <Z_C>,
+    hence Cov(A, B) = <Z_{A xor B}> / g^(2 |A and B|) - <Z_A> <Z_B>; the diagonal is g^(-2|A|) - <Z_A>^2.
+    pz: diagonal of rho (joint z distribution); masks: integer bit masks of the feature subsets."""
+    W = _wht(pz)
+    m = np.asarray(masks)
+    inter = np.array([[bin(a & b).count("1") for b in masks] for a in masks])
+    return W[m[:, None] ^ m[None, :]] / g ** (2.0 * inter) - np.outer(W[m], W[m])
 
 
 class _SpinBase:
     accepts = "u"
 
-    def __init__(self, N, kind="random", jt=1.0, V=1, readout="z", T1=np.inf, T2=np.inf, seed=0, pm=None, weak=None):
+    def __init__(self, N, kind="random", jt=1.0, V=1, readout="z", T1=np.inf, T2=np.inf, seed=0, pm=None, weak=None, shotcov=False,
+                 substeps=1, exact_lindblad=False):
         """weak: measurement strength g of an online weak-measurement readout of every measured qubit (z basis)
-        after each sub-step; the readout then needs no experiment restarts (shot-ops S*T instead of S*T*W)."""
+        after each sub-step; the readout then needs no experiment restarts (shot-ops S*T instead of S*T*W).
+        shotcov (always on with weak; z-basis readouts only): run() returns the full (T,F,F) single-shot
+        covariance of features estimated from the same shots instead of the per-feature variance."""
         self.weak = weak
+        self.shotcov = bool(weak) or shotcov
+        # Dissipative runs with N > 4 apply the SEQUENTIAL channel "unitary step, then local relaxation over the same
+        # interval" (first-order splitting of the Lindblad generator); substeps = k splits every interval into k such
+        # pairs (k -> infinity is simultaneous Lindblad evolution) and exact_lindblad forces the exact propagator at
+        # any N. Both exist for the convergence check in scripts/model_checks.py; the map uses the defaults.
+        self.k = k = substeps
         self.Kw = _weak_kraus(weak) if weak else None
         """pm: optional pseudomode dict(g=coupling, T1=damping) — one extra unmeasured, never-reset spin coupled
         by XX to every reservoir spin: an engineered non-Markovian environment (Sannia+ 2026 embedding)."""
@@ -94,8 +125,8 @@ class _SpinBase:
         self.Nt = Nt
         if pm:
             H = np.kron(H, I2) + sum(pm["g"] * _op(SX, i, Nt) @ _op(SX, N, Nt) for i in range(N)) + _op(SZ, N, Nt)
-            self.Ks_pm = _relax_kraus(pm["T1"], np.inf, jt / V)
-        self.U = expm(-1j * H * jt / V)
+            self.Ks_pm = _relax_kraus(pm["T1"], np.inf, jt / V / k)
+        self.U = expm(-1j * H * jt / V / k)
         self.obs = []
         self.obs_names = []
         for i in range(N):
@@ -107,9 +138,13 @@ class _SpinBase:
                 for j in range(i + 1, N):
                     self.obs.append(_op(SZ, i, Nt) @ _op(SZ, j, Nt)); self.obs_names.append(f"zz{i}{j}")
         self.obsT = np.array([o.T for o in self.obs])  # Tr(rho O) = sum(rho * O.T)
-        self.Ks = _relax_kraus(T1, T2, jt / V) if (T1 < np.inf or T2 < np.inf) else None
+        if self.shotcov:
+            assert readout in ("z", "z+zz") and V == 1, "same-shot covariance is implemented for z-basis readouts, V = 1"
+            bit = lambda i: 1 << (Nt - 1 - i)  # qubit 0 is the most significant kron factor
+            self.masks = [bit(i) for i in range(N)] + ([bit(i) | bit(j) for i in range(N) for j in range(i + 1, N)] if readout.endswith("+zz") else [])
+        self.Ks = _relax_kraus(T1, T2, jt / V / k) if (T1 < np.inf or T2 < np.inf) else None
         self.P = None
-        if self.Ks is not None and N <= 4 and not pm:  # exact for small N; Trotter-Kraus (faster) above
+        if self.Ks is not None and (N <= 4 or exact_lindblad) and not pm:  # exact for small N; sequential channel (faster) above
             # exact Lindblad propagator on the 4^N Liouville space (no Trotter split between H and relaxation)
             d = 2 ** N; Id = np.eye(d)
             L = -1j * (np.kron(Id, H) - np.kron(H.T, Id))
@@ -126,21 +161,21 @@ class _SpinBase:
 
     def _measure(self, rho):
         e = np.real(np.einsum("ij,kij->k", rho, self.obsT))
-        var = 1 - e ** 2  # Pauli single-shot variance
-        if self.weak:
-            var = var + (1 - self.weak ** 2) / self.weak ** 2
-        return e, var
+        if self.shotcov:
+            return e, _zcov(np.real(np.diag(rho)), self.masks, self.weak or 1.0)
+        return e, 1 - e ** 2  # Pauli single-shot variance
 
     def _evolve(self, rho):
         if self.P is not None:
             d = rho.shape[0]
             return (self.P @ rho.reshape(-1, order="F")).reshape(d, d, order="F")
-        rho = self.U @ rho @ self.U.conj().T
-        if self.Ks is not None:
-            for i in range(self.N):
-                rho = _local_kraus(rho, self.Ks, i, self.Nt)
-        if self.pm:
-            rho = _local_kraus(rho, self.Ks_pm, self.N, self.Nt)
+        for _ in range(self.k):
+            rho = self.U @ rho @ self.U.conj().T
+            if self.Ks is not None:
+                for i in range(self.N):
+                    rho = _local_kraus(rho, self.Ks, i, self.Nt)
+            if self.pm:
+                rho = _local_kraus(rho, self.Ks_pm, self.N, self.Nt)
         if self.Kw is not None:  # measurement back-action on every measured qubit
             for i in range(self.N):
                 rho = _local_kraus(rho, self.Kw, i, self.Nt)
@@ -149,14 +184,18 @@ class _SpinBase:
     def run(self, u, rho_seq=None):
         T = len(u); d = 2 ** self.Nt
         rho = np.zeros((d, d), complex); rho[0, 0] = 1
-        X = np.zeros((T, self.F)); Vv = np.zeros((T, self.F))
+        X = np.zeros((T, self.F)); Vv = np.zeros((T, self.F, self.F) if self.shotcov else (T, self.F))
         for t in range(T):
             rho = self._encode(rho, u[t] if rho_seq is None else rho_seq[t])
             for v in range(self.V):
                 rho = self._evolve(rho)
                 e, var = self._measure(rho)
                 k = len(self.obs)
-                X[t, v * k:(v + 1) * k] = e; Vv[t, v * k:(v + 1) * k] = var
+                X[t, v * k:(v + 1) * k] = e
+                if self.shotcov:
+                    Vv[t] = var
+                else:
+                    Vv[t, v * k:(v + 1) * k] = var
         return X, Vv
 
 
@@ -194,7 +233,8 @@ class SpinQInput(_SpinBase):
         if not self.hybrid:
             return X, V
         from .baselines import esn_features
-        Xs = (X - X.mean(0)) / np.maximum(X.std(0), 1e-10)
+        fit = slice(0, getattr(self, "n_fit", None))  # standardise with training-slice statistics (set by the driver)
+        Xs = (X - X[fit].mean(0)) / np.maximum(X[fit].std(0), 1e-10)
         E = esn_features(Xs, 100, 0.9, 0.3, 0.5, 0)
         # ponytail: shot noise on ESN-post-processed features approximated by the mean input-feature variance
         return np.hstack([X, E]), np.hstack([V, np.full(E.shape, V.mean())])
@@ -265,84 +305,125 @@ class GaussianCV:
         return X, Var
 
 
-class KerrCV:
-    """Single driven Kerr mode, H = chi a^dag^2 a^2 + i eps(u) (a^dag - a), loss kappa. Exact Lindblad via
-    precomputed propagators on a quantized input grid. Readout at V sub-times: <x>,<p>,<n>,<n^2>."""
+def _herm_basis(d):
+    """Unitary T taking the column-stacked vec(rho) of a Hermitian d x d matrix to d^2 REAL coordinates (diagonal, then
+    sqrt2 Re and sqrt2 Im of the upper triangle). Hermiticity-preserving superoperators are real in this basis, which
+    makes their application several times cheaper than in the complex vec basis."""
+    T = np.zeros((d * d, d * d), complex); r = d
+    T[np.arange(d), np.arange(d) * (d + 1)] = 1
+    for i in range(d):
+        for j in range(i + 1, d):
+            T[r, i + j * d] = T[r, j + i * d] = 1 / np.sqrt(2)
+            T[r + 1, i + j * d] = -1j / np.sqrt(2); T[r + 1, j + i * d] = 1j / np.sqrt(2); r += 2
+    from scipy.sparse import csr_matrix
+    return csr_matrix(T)  # two non-zeros per row: sparse products keep the basis change cheap
 
-    def __init__(self, chi=0.5, kappa=0.3, eps0=1.5, tau=1.0, V=1, dim=20, levels=32, seed=0):
-        self.V, self.dim, self.levels = V, dim, levels
+
+def _herm_rows(ops, T):
+    """Rows w with <O> = w . r for Hermitian operators O and the real coordinates r = T vec(rho)."""
+    return np.array([(T.conj() @ o.reshape(-1)).real for o in ops])
+
+
+class _DriveProps:
+    """Propagators expm(L(eps)) precomputed on a uniform grid of n drive amplitudes in [lo, hi] (stored in the real
+    Hermitian basis T) and applied at ANY eps in that interval by cubic Lagrange interpolation over the four nearest
+    nodes (the propagator is an entire function of eps). The drive is therefore continuous; the interpolation error
+    is checked in scripts/model_checks.py."""
+
+    def __init__(self, L, lo, hi, n, T):
+        self.lo, self.h, self.n = lo, (hi - lo) / (n - 1), n
+        self.P = []
+        for i in range(n):
+            Lr = T @ (T.conj() @ L(lo + i * self.h).T).T  # T L T^dagger with sparse T: real, so the exponential is a real one
+            assert np.abs(Lr.imag).max() < 1e-9; self.P.append(expm(np.ascontiguousarray(Lr.real)))
+
+    def __call__(self, eps, vec):
+        s = (eps - self.lo) / self.h; i = min(max(int(s), 1), self.n - 3); x = s - i  # nodes at x = -1, 0, 1, 2
+        w = (-x * (x - 1) * (x - 2) / 6, (x + 1) * (x - 1) * (x - 2) / 2, -(x + 1) * x * (x - 2) / 2, (x + 1) * x * (x - 1) / 6)
+        return sum(wk * (self.P[i - 1 + k] @ vec) for k, wk in enumerate(w))
+
+
+class KerrCV:
+    """Single driven Kerr mode, H = chi a^dag^2 a^2 + i eps(u) (a^dag - a), loss kappa. Exact Lindblad in a
+    truncated Fock space, continuous drive eps = eps0 * u (_DriveProps). Readout at V sub-times: <x>,<p>,<n>,<n^2>."""
+
+    def __init__(self, chi=0.5, kappa=0.3, eps0=1.5, tau=1.0, V=1, dim=20, levels=129, seed=0):
+        self.V, self.dim, self.eps0, self.chi, self.kappa, self.tau = V, dim, eps0, chi, kappa, tau
         a = np.diag(np.sqrt(np.arange(1, dim)), 1)
         ad = a.T
         n = ad @ a
         x = (a + ad) / np.sqrt(2); p = (a - ad) / (1j * np.sqrt(2))
-        self.obs = [x, p, n, n @ n]
-        self.obs2 = [x @ x, p @ p, n @ n, n @ n @ n @ n]
-        self.obsT = np.array([o.T for o in self.obs]); self.obs2T = np.array([o.T for o in self.obs2])
+        T = _herm_basis(dim)
+        self.O = _herm_rows([x, p, n, n @ n], T); self.O2 = _herm_rows([x @ x, p @ p, n @ n, n @ n @ n @ n], T)
         Id = np.eye(dim)
         D = np.kron(a.conj(), a) - 0.5 * np.kron(Id, n) - 0.5 * np.kron(n.T, Id)  # vec(rho) column-stacking: vec(A rho B) = (B^T kron A) vec(rho)
-        self.props = []
-        for lv in range(levels):
-            eps = eps0 * lv / (levels - 1)
+        def L(eps):
             H = chi * ad @ ad @ a @ a + 1j * eps * (ad - a)
-            L = -1j * (np.kron(Id, H) - np.kron(H.T, Id)) + kappa * D
-            self.props.append(expm(L * tau / V))
+            return (-1j * (np.kron(Id, H) - np.kron(H.T, Id)) + kappa * D) * tau / V
+        self.props = _DriveProps(L, 0.0, eps0, levels, T)
         self.F = 4 * V
 
     def run(self, u):
-        T = len(u); d = self.dim
-        rho = np.zeros((d, d), complex); rho[0, 0] = 1
+        T = len(u)
+        r = np.zeros(self.dim ** 2); r[0] = 1  # vacuum in the real Hermitian coordinates
         X = np.zeros((T, self.F)); Var = np.zeros((T, self.F))
+        if self.chi == 0:  # linear mode: the state stays coherent, d(alpha)/dt = -kappa/2 alpha + eps, solved exactly (no Fock truncation)
+            al = 0.0; r = np.exp(-self.kappa * self.tau / self.V / 2)
+            for t in range(T):
+                eps = self.eps0 * float(np.clip(np.mean(u[t]), 0, 1))
+                for v in range(self.V):
+                    al = al * r + eps * (1 - r) / (self.kappa / 2); n = al ** 2  # Poisson photon statistics of mean n
+                    X[t, 4 * v:4 * v + 4] = np.sqrt(2) * al, 0.0, n, n ** 2 + n
+                    Var[t, 4 * v:4 * v + 4] = 0.5, 0.5, n, 4 * n ** 3 + 6 * n ** 2 + n
+            return X, Var
         for t in range(T):
-            lv = int(round(float(np.clip(np.mean(u[t]), 0, 1)) * (self.levels - 1)))
-            P = self.props[lv]
+            eps = self.eps0 * float(np.clip(np.mean(u[t]), 0, 1))
             for v in range(self.V):
-                rho = (P @ rho.reshape(-1, order="F")).reshape(d, d, order="F")
-                e = np.real(np.einsum("ij,kij->k", rho, self.obsT))
-                e2 = np.real(np.einsum("ij,kij->k", rho, self.obs2T))
-                X[t, 4 * v:4 * v + 4] = e; Var[t, 4 * v:4 * v + 4] = np.maximum(e2 - e ** 2, 0)
+                r = self.props(eps, r); e = self.O @ r
+                X[t, 4 * v:4 * v + 4] = e; Var[t, 4 * v:4 * v + 4] = np.maximum(self.O2 @ r - e ** 2, 0)
         return X, Var
 
 
 class KerrDelayQ:
     """Quantum Kerr delay-line reservoir with feedback depth set by the round-trip loss (Soh 2026 geometry).
     D pulses circulate in a loop; each pass through the single Kerr element applies, to that pulse alone,
-    the exact single-mode Lindblad map  Kerr(chi) + loss(kappa) + coherent drive eps0*u_t*mask_j  for one
-    round-trip time. Pulses never overlap, so the state is D independent single-mode density matrices; the
+    the single-mode Lindblad map  Kerr(chi) + loss(kappa) + coherent drive eps0*u_t*mask_j  for one
+    round-trip time (truncated Fock space, continuous drive via _DriveProps). Pulses never overlap, so the state is D independent single-mode density matrices; the
     ring shift (pulse in slot j came from slot j-1) is the standard virtual-node coupling. Loss eta=exp(-kappa)
     per pass gives depth D_eff ~ 1/(1-eta). Readout <x>,<p>,<n> per pulse: the same three features per
     virtual node as the semiclassical kerr_delay baseline, so the two are compared at equal readout cost."""
     accepts = "u"
 
-    def __init__(self, D=30, chi=0.3, kappa=0.05, eps0=0.5, dim=16, levels=33, seed=0):
+    def __init__(self, D=30, chi=0.3, kappa=0.05, eps0=0.5, dim=16, levels=129, seed=0, fock=False):
         rng = np.random.default_rng(seed)
-        self.D, self.dim, self.levels = D, dim, levels
+        self.D, self.dim, self.chi, self.kappa, self.eps0, self.fock = D, dim, chi, kappa, eps0, fock  # fock=True: Fock-space code also at chi = 0 (checks)
         self.mask = rng.uniform(-1, 1, D)
         a = np.diag(np.sqrt(np.arange(1, dim)), 1); ad = a.T; n = ad @ a; Id = np.eye(dim)
         x = (a + ad) / np.sqrt(2); p = (a - ad) / (1j * np.sqrt(2))
-        self.obs = [x, p, n]; self.obs2 = [x @ x, p @ p, n @ n]
-        self.obsT = np.array([o.T for o in self.obs]); self.obs2T = np.array([o.T for o in self.obs2])
+        T = _herm_basis(dim); self.O = _herm_rows([x, p, n], T); self.O2 = _herm_rows([x @ x, p @ p, n @ n], T)
         Dis = np.kron(a.conj(), a) - 0.5 * np.kron(Id, n) - 0.5 * np.kron(n.T, Id)
-        self.grid = np.linspace(-eps0, eps0, levels)  # signed drive: mask*u in [-1,1]*eps0
-        self.props = []
-        for eps in self.grid:
+        def L(eps):
             H = chi * ad @ ad @ a @ a + 1j * eps * (ad - a)
-            L = -1j * (np.kron(Id, H) - np.kron(H.T, Id)) + kappa * Dis
-            self.props.append(expm(L))
+            return -1j * (np.kron(Id, H) - np.kron(H.T, Id)) + kappa * Dis
+        self.props = _DriveProps(L, -eps0, eps0, levels, T)  # signed drive: mask*u in [-1,1]*eps0
         self.F = 3 * D
 
     def run(self, u):
         T = len(u); d = self.dim; D = self.D
-        vec = np.zeros((D, d * d), complex); vec[:, 0] = 1  # vacuum in every slot (vec index 0 = |0><0|)
+        vec = np.zeros((D, d * d)); vec[:, 0] = 1  # vacuum in every slot (real Hermitian coordinates; index 0 = |0><0|)
         X = np.zeros((T, self.F)); Var = np.zeros((T, self.F))
+        if self.chi == 0 and not self.fock:  # linear loop: every pulse stays coherent, solved exactly (no Fock truncation)
+            al = np.zeros(D); r = np.exp(-self.kappa / 2)
+            for t in range(T):
+                al = np.roll(al, 1) * r + self.eps0 * float(np.clip(np.mean(u[t]), 0, 1)) * self.mask * (1 - r) / (self.kappa / 2)
+                X[t] = np.stack([np.sqrt(2) * al, 0 * al, al ** 2], 1).reshape(-1); Var[t] = np.stack([0 * al + 0.5, 0 * al + 0.5, al ** 2], 1).reshape(-1)
+            return X, Var
         for t in range(T):
             inp = float(np.clip(np.mean(u[t]), 0, 1))
             vec = np.roll(vec, 1, axis=0)  # ring shift of the circulating pulses
             for j in range(D):
-                lv = int(round((inp * self.mask[j] + 1) / 2 * (self.levels - 1)))
-                vec[j] = self.props[lv] @ vec[j]
-            rho = vec.reshape(D, d, d).transpose(0, 2, 1)  # column-stacking vec -> matrix
-            e = np.real(np.einsum("jik,oik->jo", rho, self.obsT)); e2 = np.real(np.einsum("jik,oik->jo", rho, self.obs2T))
-            X[t] = e.reshape(-1); Var[t] = np.maximum(e2 - e ** 2, 0).reshape(-1)
+                vec[j] = self.props(self.eps0 * inp * self.mask[j], vec[j])
+            e = vec @ self.O.T; X[t] = e.reshape(-1); Var[t] = np.maximum(vec @ self.O2.T - e ** 2, 0).reshape(-1)
         return X, Var
 
 
@@ -379,10 +460,14 @@ class TwoModeCV:
     probabilities P(na,nb), na,nb<nmax: a non-Gaussian measurement of the same state)."""
     accepts = "u"
 
-    def __init__(self, chi=0.5, kappa=0.3, g=0.3, eps0=1.5, tau=1.0, V=1, dim=8, levels=32, coupling="cascade",
+    def __init__(self, chi=0.5, kappa=0.3, g=0.3, eps0=1.5, tau=1.0, V=1, dim=8, coupling="cascade",
                  readout="moments", nmax=4, seed=0):
         import scipy.sparse as sp
-        self.V, self.dim, self.levels, self.readout = V, dim, levels, readout
+        self.V, self.dim, self.readout, self.nmax = V, dim, readout, nmax
+        self.lin = None
+        if chi == 0:  # linear modes: the state stays a product of coherent states (alpha, beta), d(z)/dt = M z + (eps, 0), solved exactly
+            M = np.array([[-kappa / 2, 0], [-kappa, -kappa / 2]], complex) if coupling == "cascade" else np.array([[-kappa / 2, -1j * g], [-1j * g, -kappa / 2]])
+            E = expm(M * tau / V); self.lin = (E, (np.linalg.solve(M, E - np.eye(2)))[:, 0])
         a1 = np.diag(np.sqrt(np.arange(1, dim)), 1); Id = np.eye(dim)
         a = np.kron(a1, Id); b = np.kron(Id, a1)
         D2 = dim * dim; I2m = np.eye(D2)
@@ -419,9 +504,22 @@ class TwoModeCV:
         rho = np.zeros((d, d), complex); rho[0, 0] = 1
         X = np.zeros((T, self.F)); Var = np.zeros((T, self.F)); k = len(self.obs)
         vec = rho.reshape(-1, order="F")
+        if self.lin is not None:
+            from scipy.stats import poisson
+            E, G = self.lin; z = np.zeros(2, complex); ks = np.arange(self.nmax)
+            for t in range(T):
+                eps = self.eps0 * float(np.clip(np.mean(u[t]), 0, 1))
+                for v in range(self.V):
+                    z = E @ z + eps * G; n = np.abs(z) ** 2
+                    if self.readout == "moments":  # (x, p, n, n^2) per mode; Poisson photon statistics
+                        e = np.stack([np.sqrt(2) * z.real, np.sqrt(2) * z.imag, n, n ** 2 + n], 1).reshape(-1)
+                        var = np.stack([0 * n + 0.5, 0 * n + 0.5, n, 4 * n ** 3 + 6 * n ** 2 + n], 1).reshape(-1)
+                    else:  # joint photon-number probabilities P(na, nb)
+                        e = np.outer(poisson.pmf(ks, n[0]), poisson.pmf(ks, n[1])).reshape(-1); var = e * (1 - e)
+                    X[t, k * v:k * (v + 1)] = e; Var[t, k * v:k * (v + 1)] = var
+            return X, Var
         for t in range(T):
-            lv = round(float(np.clip(np.mean(u[t]), 0, 1)) * (self.levels - 1)) / (self.levels - 1)
-            L = self.L0 + (self.eps0 * lv) * self.Ld
+            L = self.L0 + (self.eps0 * float(np.clip(np.mean(u[t]), 0, 1))) * self.Ld
             for v in range(self.V):
                 vec = expm_multiply(L, vec)
                 rho = vec.reshape(d, d, order="F")
@@ -477,7 +575,7 @@ def quantum_configs(quick=False):
         C[f"qkerr_delay_D{Dd}_chi0.3"] = lambda s, Dd=Dd: KerrDelayQ(D=Dd, chi=0.3, kappa=0.05, eps0=0.5, seed=s)
         C[f"qkerr_delay_D{Dd}_chi1"] = lambda s, Dd=Dd: KerrDelayQ(D=Dd, chi=1.0, kappa=0.05, eps0=0.5, seed=s)
         C[f"qkerr_delay_D{Dd}_chi0"] = lambda s, Dd=Dd: KerrDelayQ(D=Dd, chi=0.0, kappa=0.05, eps0=0.5, seed=s)
-    C["qkerr_delay_D30_chi0.3_bright"] = lambda s: KerrDelayQ(D=30, chi=0.1, kappa=0.05, eps0=1.5, dim=24, seed=s)
+    C["qkerr_delay_D30_chi0.3_bright"] = lambda s: KerrDelayQ(D=30, chi=0.1, kappa=0.05, eps0=1.5, dim=32, seed=s)
     C["qkerr_delay_D30_chi1_lossy"] = lambda s: KerrDelayQ(D=30, chi=1.0, kappa=0.3, eps0=0.5, seed=s)
     for g in (0.1, 0.3, 0.6):
         C[f"spin_reset_rand_N6_zz_weak{g}"] = lambda s, g=g: SpinReset(N, "random", 1.0, 1, "z+zz", seed=s, weak=g)
